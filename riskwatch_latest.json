@@ -1,13 +1,13 @@
 {
   "scenario_question": "Будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе после 20 сентября 2026 года?",
   "scenario_answer": "UNKNOWN",
-  "probability": 10.8,
+  "probability": 10.7,
   "model_probability": 0,
   "probability_calibration": {
-    "probability": 10.8,
+    "probability": 10.7,
     "status": "measured",
-    "sample": 183,
-    "bin_sample": 183,
+    "sample": 185,
+    "bin_sample": 185,
     "raw": 0,
     "horizon": "24-72h"
   },
@@ -166,7 +166,7 @@
       "raw_results": 40,
       "after_search_url_filter": 24,
       "after_site_filter": 24,
-      "after_ai_filter": 14,
+      "after_ai_filter": 12,
       "events_added": 0,
       "regional_cursor": 39,
       "regional_cycle": 0,
@@ -175,22 +175,22 @@
     }
   },
   "calibration": {
-    "resolved": 195,
-    "base_rate": 10.77,
-    "brier": 0.107692,
-    "issued_brier": 0.105219,
-    "brier_skill_score": -0.120686,
-    "issued_brier_skill_score": -0.094951,
+    "resolved": 196,
+    "base_rate": 10.71,
+    "brier": 0.107143,
+    "issued_brier": 0.104805,
+    "brier_skill_score": -0.120001,
+    "issued_brier_skill_score": -0.095562,
     "calibration": [
       {
         "range": "0-9",
-        "n": 107,
-        "empirical_rate": 12.1
+        "n": 106,
+        "empirical_rate": 12.3
       },
       {
         "range": "10-19",
-        "n": 88,
-        "empirical_rate": 9.1
+        "n": 90,
+        "empirical_rate": 8.9
       }
     ],
     "calibration_status": "measured"
@@ -297,7 +297,7 @@
     "contradiction_edges": [],
     "fingerprint": "8362e9f823346e90"
   },
-  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=68\nsource_families=68\nregions_with_signals=2\nacceleration=0.29\nstructure_score=37\nevidence_score=78\nevidence_metrics={'score': 78, 'target_events': 127, 'action_events': 65, 'independent_domains': 68, 'source_families': 68, 'primary_events': 16, 'negative_indicators': 4}\nnegative_indicators=4\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 127, 'edges': 40, 'source_families': 68, 'primary_nodes': 16, 'root_nodes': 2, 'ordered_support_edges': 40, 'contradictions': 27, 'regions_with_signals': 2, 'chain_score': 61}, 'support_edges': [{'from': 'df9fad9ef995843a', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': 'd082a407c6a2e2d0', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'd082a407c6a2e2d0', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'dbd26dcfbe54e180', 'to': '0134727f53d73f34', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}], 'contradiction_edges': [], 'fingerprint': '8362e9f823346e90'}\nretrieval={'regions_planned': 1, 'queries_generated': 4, 'queries_executed': 4, 'raw_results': 40, 'after_search_url_filter': 24, 'after_site_filter': 24, 'after_ai_filter': 14, 'events_added': 0, 'regional_cursor': 39, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 195, 'base_rate': 10.77, 'brier': 0.107692, 'issued_brier': 0.105219, 'brier_skill_score': -0.120686, 'issued_brier_skill_score': -0.094951, 'calibration': [{'range': '0-9', 'n': 107, 'empirical_rate': 12.1}, {'range': '10-19', 'n': 88, 'empirical_rate': 9.1}], 'calibration_status': 'measured'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
+  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=68\nsource_families=68\nregions_with_signals=2\nacceleration=0.29\nstructure_score=37\nevidence_score=78\nevidence_metrics={'score': 78, 'target_events': 127, 'action_events': 65, 'independent_domains': 68, 'source_families': 68, 'primary_events': 16, 'negative_indicators': 4}\nnegative_indicators=4\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 127, 'edges': 40, 'source_families': 68, 'primary_nodes': 16, 'root_nodes': 2, 'ordered_support_edges': 40, 'contradictions': 27, 'regions_with_signals': 2, 'chain_score': 61}, 'support_edges': [{'from': 'df9fad9ef995843a', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'df9fad9ef995843a', 'to': 'd082a407c6a2e2d0', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '48bb002634dba8f5', 'to': 'd082a407c6a2e2d0', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': 'dbd26dcfbe54e180', 'to': '0134727f53d73f34', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': 'f9163a405f644d36', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': 'f66ceb31c399e317', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}, {'from': '644132363c90b790', 'to': '80b46a03e50e0be4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 1}], 'contradiction_edges': [], 'fingerprint': '8362e9f823346e90'}\nretrieval={'regions_planned': 1, 'queries_generated': 4, 'queries_executed': 4, 'raw_results': 40, 'after_search_url_filter': 24, 'after_site_filter': 24, 'after_ai_filter': 12, 'events_added': 0, 'regional_cursor': 39, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 196, 'base_rate': 10.71, 'brier': 0.107143, 'issued_brier': 0.104805, 'brier_skill_score': -0.120001, 'issued_brier_skill_score': -0.095562, 'calibration': [{'range': '0-9', 'n': 106, 'empirical_rate': 12.3}, {'range': '10-19', 'n': 90, 'empirical_rate': 8.9}], 'calibration_status': 'measured'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
   "analytical_status": "FAILED_AI",
   "hallucination_guard": "fallback_no_claim_without_evidence"
 }
