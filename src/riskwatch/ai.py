@@ -394,7 +394,7 @@ def _web_search_output(response):
     return has_search, citations, "\n".join(texts)
 
 
-WEB_SEARCH_SYSTEM = """Ты аналитическое ядро RiskWatch.
+WEB_SEARCH_SYSTEM = ("""Ты аналитическое ядро RiskWatch.
 Корневой сценарий: __SCENARIO_QUESTION__
 
 Проведи самостоятельное веб-исследование через web_search. Используй методологию ниже.
@@ -414,7 +414,7 @@ WEB_SEARCH_SYSTEM = """Ты аналитическое ядро RiskWatch.
 Для NO обязательно наличие явного отрицательного доказательства.
 Если доказательств недостаточно — verdict=undetermined.
 Не используй поле assessment.
-""".replace("__SCENARIO_QUESTION__", SCENARIO_QUESTION)
+""").replace("__SCENARIO_QUESTION__", SCENARIO_QUESTION)
 
 
 def analyze_region_web_search(region: str, scenario: str = SCENARIO_ID) -> dict:
