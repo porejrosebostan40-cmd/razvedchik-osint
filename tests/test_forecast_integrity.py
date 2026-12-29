@@ -493,6 +493,14 @@ def test_migration_real_repository_state_on_temp_copy(tmp_path):
     env = os.environ.copy()
     env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
     script = root / "scripts" / "migrate_state.py"
+    dry_run = subprocess.run(
+        [sys.executable, str(script), "--state", str(target)],
+        check=True, capture_output=True, text=True, env=env,
+    )
+    assert json.loads(dry_run.stdout)["dry_run"] is True
+    assert target.read_bytes() == original_bytes
+    assert not target.with_suffix(target.suffix + ".bak").exists()
+
     subprocess.run(
         [sys.executable, str(script), "--state", str(target), "--apply"],
         check=True, capture_output=True, text=True, env=env,
