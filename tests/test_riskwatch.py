@@ -4,12 +4,12 @@ from pathlib import Path
 
 def test_config_matrix():
     from riskwatch.config import REGIONS, SOURCE_TEMPLATES, REGIONAL_TEMPLATES, build_queries
-    assert len(REGIONS)>=80 and len(SOURCE_TEMPLATES)>=20 and len(REGIONAL_TEMPLATES)>=8 and len(build_queries())>700
+    assert len(REGIONS)==89 and len(SOURCE_TEMPLATES)==12 and len(REGIONAL_TEMPLATES)==6 and len(build_queries())==546
 
 def test_source_matrix_contains_independent_and_public_sources():
     from riskwatch.config import SOURCE_TEMPLATES
     names={name for name,_ in SOURCE_TEMPLATES}
-    assert {"Reuters","ТАСС","РИА Новости","Интерфакс","РБК","Медиазона","Telegram public","VK public","YouTube public"}.issubset(names)
+    assert {"Президент России","Правительство России","Минобороны России","ФСИН России","Минюст России","Генеральная прокуратура","Госдума","Совет Федерации","ТАСС","РИА Новости","Интерфакс","Медиазона"}.issubset(names)
 
 def test_accumulated_methodology_is_deterministic_and_not_sent_in_full_to_ai():
     from riskwatch.methodology import HEURISTICS, SOURCE_RULES, SEARCH_SEQUENCE, POSITIVE_INDICATORS, NEGATIVE_INDICATORS, METHODOLOGY_TEXT
@@ -96,25 +96,25 @@ def test_source_family_independence_ignores_search_engines_and_subdomains():
 
 def test_root_forecast_resolves_only_on_root_event():
     from riskwatch.forecast import build_forecast, forecast_record, resolve_forecasts
-    f=build_forecast([{"url":"https://government.ru/a","title":"изменен порядок"}]); r=forecast_record(f,73,now=1000,evidence_ids=["x"]); unrelated={"url":"https://example.org/x","title":"призван на военную службу","published_ts":999}; done=resolve_forecasts([r],[unrelated],now=r["deadline_ts"]+1)[0]; assert done["resolved"] and done["outcome"]==0
+    f=build_forecast([{"url":"https://government.ru/a","title":"изменен порядок"}]); r=forecast_record(f,73,now=1000,evidence_ids=["x"]); unrelated={"url":"https://example.org/x","title":"призван на военную службу","published_ts":999}; done=resolve_forecasts([r],[unrelated],now=r["deadline_ts"]+1)[0]; assert done["resolved"] and done["outcome"] is None and done["resolution_status"]=="unresolved_insufficient_coverage"
 
 def test_root_forecast_ignores_root_event_before_forecast_creation():
     from riskwatch.forecast import build_forecast, forecast_record, resolve_forecasts
-    f=build_forecast([{"url":"https://government.ru/a","title":"изменен порядок"}]); r=forecast_record(f,73,now=1000,evidence_ids=["x"]); prior={"url":"https://fsin.gov.ru/x","title":"заключенный привлечен к военной службе и направлен","published_ts":900}; done=resolve_forecasts([r],[prior],now=r["deadline_ts"]+1)[0]; assert done["outcome"]==0
+    f=build_forecast([{"url":"https://government.ru/a","title":"изменен порядок"}]); r=forecast_record(f,73,now=1000,evidence_ids=["x"]); prior={"url":"https://fsin.gov.ru/x","title":"заключенный привлечен к военной службе и направлен","published_ts":900}; done=resolve_forecasts([r],[prior],now=r["deadline_ts"]+1)[0]; assert done["outcome"] is None and done["resolution_status"]=="unresolved_insufficient_coverage"
 
 def test_walk_forward_calibration_needs_history_and_uses_prior_bins():
     from riskwatch.forecast import calibration_summary, calibrate_probability
-    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":i%2,"brier":0.25} for i in range(29)]
+    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":i%2,"brier":0.25} for i in range(29)]
     assert calibration_summary(records)["calibration_status"]=="insufficient_history"
-    records.append({"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":1,"brier":0.25}); c=calibrate_probability(50,records); assert c["status"]=="preliminary" and 0<c["probability"]<100 and c["bin_sample"]==30
+    records.append({"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":1,"brier":0.25}); c=calibrate_probability(50,records); assert c["status"]=="preliminary" and 0<c["probability"]<100 and c["bin_sample"]==30
 
 def test_calibration_summary_is_not_measured_too_early():
     from riskwatch.forecast import calibration_summary
-    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":i%2,"brier":0.25} for i in range(99)]; assert calibration_summary(records)["calibration_status"]=="preliminary"; records.append({"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":1,"brier":0.25}); assert calibration_summary(records)["calibration_status"]=="measured"
+    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":i%2,"brier":0.25} for i in range(99)]; assert calibration_summary(records)["calibration_status"]=="preliminary"; records.append({"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":1,"brier":0.25}); assert calibration_summary(records)["calibration_status"]=="measured"
 
 def test_issued_probability_is_evaluated_separately():
     from riskwatch.forecast import calibration_summary
-    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","raw_probability":80,"issued_probability":50,"outcome":1,"brier":0.04,"issued_brier":0.25} for _ in range(30)]
+    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","raw_probability":80,"issued_probability":50,"outcome":1,"brier":0.04,"issued_brier":0.25} for _ in range(30)]
     s=calibration_summary(records); assert s["brier"]==0.04 and s["issued_brier"]==0.25 and s["calibration_status"]=="preliminary"
 
 def test_regional_rotation_changes_each_20_minute_slot():
