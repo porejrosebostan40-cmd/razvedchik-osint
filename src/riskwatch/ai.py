@@ -7,7 +7,7 @@ from .semantics import safe_root_event, has_target, is_negative
 
 SCENARIO_ID = SETTINGS.scenario_id
 SCENARIO_QUESTION = SETTINGS.scenario_question
-SYSTEM='''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: __SCENARIO_QUESTION__\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''
+SYSTEM='''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: __SCENARIO_QUESTION__\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''.replace("__SCENARIO_QUESTION__", SCENARIO_QUESTION)
 PRIMARY_DOMAINS=('kremlin.ru','government.ru','mil.ru','fsin.gov.ru','minjust.gov.ru','duma.gov.ru','council.gov.ru','publication.pravo.gov.ru','zakupki.gov.ru','gov.ru','epp.genproc.gov.ru')
 NEGATIVE_TERMS=('опроверг','не подтверд','отменен','отменён','отказ','не планируется','ложн','фейк','исключен','исключён')
 
@@ -414,7 +414,7 @@ WEB_SEARCH_SYSTEM = """Ты аналитическое ядро RiskWatch.
 Для NO обязательно наличие явного отрицательного доказательства.
 Если доказательств недостаточно — verdict=undetermined.
 Не используй поле assessment.
-"""
+""".replace("__SCENARIO_QUESTION__", SCENARIO_QUESTION)
 
 
 def analyze_region_web_search(region: str, scenario: str = SCENARIO_ID) -> dict:
