@@ -401,6 +401,7 @@ def run():
         forecast.update({
             "analysis_provider": decision.get("analysis_provider"),
             "analytical_status": decision.get("analytical_status"),
+            "hallucination_guard": decision.get("hallucination_guard"),
             "model_name": decision.get("model_name"),
             "legacy_unverified": False,
         })
