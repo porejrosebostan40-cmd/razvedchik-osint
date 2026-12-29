@@ -59,6 +59,7 @@ def test_stage_invariant_blocks_operational_stage_without_action():
 def test_pattern_structure_score_equals_runner_signals(monkeypatch):
     import riskwatch.runner as runner
     class FakeStore:
+        def __init__(self): self.saved_forecasts = []
         def get_meta(self, key, default=0): return 0
         def set_meta(self, key, value): pass
         def recent(self, limit=3000): return [{'url': 'https://fsin.gov.ru/a', 'title': 'ФСИН порядок для заключенных', 'snippet': 'порядок'}]
@@ -69,7 +70,7 @@ def test_pattern_structure_score_equals_runner_signals(monkeypatch):
         def mark_ai_attempt(self): pass
         def last_decision(self, decision=None): return None
         def save_decision(self, decision): self.decision = decision
-        def save_forecast(self, forecast): pass
+        def save_forecast(self, forecast): self.saved_forecasts.append(forecast)
     store = FakeStore()
     monkeypatch.setattr(runner, 'Store', lambda: store)
     event = {'url': 'https://fsin.gov.ru/a', 'title': 'ФСИН порядок для заключенных', 'snippet': 'порядок'}
