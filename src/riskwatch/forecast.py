@@ -203,7 +203,14 @@ def _coverage_is_sufficient(snapshots, start_ts, end_ts, expected_regions=89):
     checked = {str(r).strip() for s in relevant for r in s.get("regions_checked", []) if str(r).strip()}
     queries_executed = sum(int(s.get("queries_executed", 0) or 0) for s in relevant)
     queries_failed = sum(int(s.get("queries_failed", 0) or 0) for s in relevant)
-    return bool(relevant) and len(checked) >= expected_regions and queries_executed > 0 and queries_failed == 0
+    dated_events_found = sum(int(s.get("dated_events_found", 0) or 0) for s in relevant)
+    return (
+        bool(relevant)
+        and len(checked) >= expected_regions
+        and queries_executed > 0
+        and queries_failed == 0
+        and dated_events_found > 0
+    )
 
 
 def resolve_forecasts(records, events, telemetry_snapshots=None, now=None):
