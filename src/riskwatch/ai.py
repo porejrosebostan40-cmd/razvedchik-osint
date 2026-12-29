@@ -17,9 +17,9 @@ def _domain(url):
     except ValueError:return ''
 def _is_primary(url):
     d=_domain(url); return any(d==x or d.endswith('.'+x) for x in PRIMARY_DOMAINS)
-def _fallback(events,reason,forecast=None,usage=None):
+def _fallback(events,reason,forecast=None,usage=None,provider="fallback",model=None):
     forecast=forecast or {}
-    result={'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'probability':0,'confidence':0,'risk':0,'decision':'WATCH','reason':reason,'facts':[],'inferences':[],'evidence_event_ids':[],'signals':[f"pattern_stage={forecast.get('pattern_stage',0)}",f"structure_score={forecast.get('structure_score',0)}"],'missing_indicators':['прямое решение о мобилизации/привлечении мужчин из ИК','независимые де-факто подтверждения подготовительных действий','наблюдаемый следующий этап цепочки'],'next_event':'UNKNOWN','horizon':'UNKNOWN','forecast_basis':'insufficient evidence','scenario_answer':'UNKNOWN','pattern':forecast,'hallucination_guard':'fallback_no_claim_without_evidence','analysis_provider':'fallback'}
+    result={'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'probability':None,'confidence':0,'risk':None,'decision':'WATCH','reason':reason,'facts':[],'inferences':[],'evidence_event_ids':[],'signals':[f"pattern_stage={forecast.get('pattern_stage',0)}",f"structure_score={forecast.get('structure_score',0)}"],'missing_indicators':['прямое решение о мобилизации/привлечении мужчин из ИК','независимые де-факто подтверждения подготовительных действий','наблюдаемый следующий этап цепочки'],'next_event':'UNKNOWN','horizon':'UNKNOWN','forecast_basis':'insufficient evidence','scenario_answer':'UNKNOWN','pattern':forecast,'hallucination_guard':'fallback_no_claim_without_evidence','analysis_provider':provider,'model_name':model}
     if usage is not None: result['usage']=usage
     return result
 def _extract_json(text):
@@ -87,16 +87,16 @@ def _validate_claim(claim,allowed):
 def _validate(result,events,forecast=None,provider="openai",model=None):
     forecast=forecast or {}; allowed={_eid(e):e for e in events}; facts=[]; inf=[]
     raw_verdict=result.get('verdict', result.get('scenario_answer', result.get('assessment'))) if isinstance(result,dict) else None
-    if not isinstance(raw_verdict,str): return _fallback(events,'AI response missing verdict; rejected',forecast)
+    if not isinstance(raw_verdict,str): return _fallback(events,'AI response missing verdict; rejected',forecast,provider=provider,model=model)
     verdict=raw_verdict.strip().lower()
     if verdict in ('undetermined','unknown','indeterminate'):
         raw_facts=result.get('facts',[]); raw_inf=result.get('inferences',[])
         if (isinstance(raw_facts,list) and raw_facts) or (isinstance(raw_inf,list) and raw_inf):
-            return _fallback(events,'AI undetermined response contained claims; rejected',forecast)
+            return _fallback(events,'AI undetermined response contained claims; rejected',forecast,provider=provider,model=model)
         result.update({'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'scenario_answer':'UNKNOWN','probability':None,'confidence':0,'risk':None,'facts':[],'inferences':[],'evidence_event_ids':[],'missing_indicators':result.get('missing_indicators',[]) if isinstance(result.get('missing_indicators',[]),list) else [],'next_event':str(result.get('next_event','UNKNOWN'))[:500] or 'UNKNOWN','horizon':str(result.get('horizon','UNKNOWN'))[:100] or 'UNKNOWN','forecast_basis':str(result.get('forecast_basis',''))[:900],'pattern':forecast,'hallucination_guard':'passed_evidence_gate_valid_unknown','evidence_quality':'none_required_valid_unknown','evidence_domains':[],'evidence_families':0,'evidence_origins':0,'analysis_provider':provider,'model_name':model})
         return result
     if verdict not in ('yes','no'):
-        return _fallback(events,f'AI response has invalid verdict: {raw_verdict!r}',forecast)
+        return _fallback(events,f'AI response has invalid verdict: {raw_verdict!r}',forecast,provider=provider,model=model)
     for x in result.get('facts',[]) if isinstance(result.get('facts'),list) else []:
         y=_validate_claim(x,allowed)
         if y:facts.append(y)
@@ -104,7 +104,7 @@ def _validate(result,events,forecast=None,provider="openai",model=None):
         y=_validate_claim(x,allowed)
         if y:inf.append(y)
     used=list(dict.fromkeys(i for x in facts+inf for i in x['event_ids']))
-    if not facts and not inf:return _fallback(events,'AI claims failed semantic evidence gate; rejected',forecast)
+    if not facts and not inf:return _fallback(events,'AI claims failed semantic evidence gate; rejected',forecast,provider=provider,model=model)
     domains={_domain(allowed[i].get('url','')) for i in used if _domain(allowed[i].get('url',''))}; families={_source_family(allowed[i]) for i in used if _source_family(allowed[i])}; origins={_content_origin(allowed[i]) for i in used}; effective_families={f for f in families if f}
     if len(origins)==1 and len(effective_families)>1: effective_families={'content_origin:' + next(iter(origins))}
     primary=any(_is_primary(allowed[i].get('url','')) for i in used); corroborated=len(domains)>=2 and len(effective_families)>=2 and len(origins)>=2
@@ -139,6 +139,7 @@ def analyze(events,forecast,evidence_graph=None):
     if not ((SETTINGS.freellmapi_base_url and SETTINGS.freellmapi_api_key) or SETTINGS.openai_api_key):return _fallback(events,'Neither FREELLMAPI_API_KEY nor OPENAI_API_KEY is configured',forecast)
     compact=_compact_events(events); context={'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'pattern':{k:v for k,v in forecast.items() if k!='_events'},'evidence_chain':forecast.get('evidence_chain',{}),'events':compact}
     use_freellmapi = bool(SETTINGS.freellmapi_base_url and SETTINGS.freellmapi_api_key)
+    actual_provider = "freellmapi" if use_freellmapi else "openai"
     api_key = SETTINGS.freellmapi_api_key if use_freellmapi else SETTINGS.openai_api_key
     base_url = SETTINGS.freellmapi_base_url.rstrip("/") if use_freellmapi else "https://api.openai.com/v1"
     model = SETTINGS.freellmapi_model if use_freellmapi else SETTINGS.openai_model
@@ -148,7 +149,6 @@ def analyze(events,forecast,evidence_graph=None):
         if not isinstance(result,dict):raise ValueError('model JSON is not object')
         result.setdefault('decision','WATCH'); result.setdefault('reason','OpenAI analysis completed')
         print(f"DEBUG: AI raw verdict={result.get('verdict')!r}")
-        actual_provider = "freellmapi" if use_freellmapi else "openai"
         validated=_validate(result,events,forecast,provider=actual_provider,model=model); validated['usage']=usage
         if validated.get('reason'):
             print(f"DEBUG: calling _save_ai_debug, reason={validated.get('reason')!r}")
@@ -159,8 +159,8 @@ def analyze(events,forecast,evidence_graph=None):
         body=''
         try:body=e.response.text[:300]
         except Exception:pass
-        return _fallback(events,f'OpenAI HTTP failure: {getattr(e.response,"status_code",None)} {body}',forecast)
-    except (requests.RequestException,ValueError,TypeError,KeyError) as e:return _fallback(events,f'OpenAI analysis failed: {type(e).__name__}: {str(e).replace(chr(10)," ")[:300]}',forecast)
+        return _fallback(events,f'AI HTTP failure: {getattr(e.response,"status_code",None)} {body}',forecast,provider=actual_provider,model=model)
+    except (requests.RequestException,ValueError,TypeError,KeyError) as e:return _fallback(events,f'AI analysis failed: {type(e).__name__}: {str(e).replace(chr(10)," ")[:300]}',forecast,provider=actual_provider,model=model)
 
 # === AI ORCHESTRATION: plan_queries + filter_events ===
 # Добавить в конец ai.py, после функции analyze()
