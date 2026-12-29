@@ -47,6 +47,12 @@ class Store:
                 discovered_ts = time.time()
                 self.data["events"][eid] = {**e, "ts": discovered_ts, "discovered_ts": discovered_ts}
                 n += 1
+            else:
+                existing = self.data["events"][eid]
+                existing.setdefault("discovered_ts", existing.get("ts", time.time()))
+                for key in ("published_ts", "published", "date", "source", "snippet", "region", "kind", "query"):
+                    if not existing.get(key) and e.get(key):
+                        existing[key] = e[key]
         if len(self.data["events"]) > MAX_EVENTS:
             keep=sorted(self.data["events"].items(),key=lambda kv:kv[1].get("ts",0))[-MAX_EVENTS:]
             self.data["events"]=dict(keep)
