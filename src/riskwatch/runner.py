@@ -364,6 +364,7 @@ def run():
     else:
         decision = _throttled_decision(store)
 
+    decision["analytical_status"] = _analytical_status(decision)
     raw_model_probability = decision.get("probability")
     ai_valid = _ai_valid(decision)
     model_probability = int(raw_model_probability) if ai_valid else None
