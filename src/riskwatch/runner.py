@@ -302,6 +302,7 @@ def run():
         "window_ts": datetime.now(timezone.utc).timestamp(),
         "regions_checked": list(regions_batch),
         "regions_checked_count": len(set(regions_batch)),
+        "queries_generated": int(telemetry.get("queries_generated", 0)),
         "queries_executed": int(telemetry.get("queries_executed", 0)),
         "queries_failed": int(telemetry.get("queries_failed", 0)),
         "dated_events_found": int(telemetry.get("dated_events_found", 0)),
@@ -382,6 +383,8 @@ def run():
     decision["probability_calibration"] = cal
     decision["model_risk"] = int(decision["risk"]) if ai_valid and decision.get("risk") is not None else None
     decision["risk"] = round(issued_probability) if calibrated else None
+    if not ai_valid:
+        decision["confidence"] = 0
     decision["pattern"] = pattern
     decision["signals"] = signals
     decision["calibration"] = calibration
