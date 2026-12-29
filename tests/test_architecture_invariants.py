@@ -27,7 +27,7 @@ def _fake_store():
         def save_decision(self, decision):
             self.saved.append(decision)
         def save_forecast(self, forecast):
-            pass
+            self.saved_forecasts.append(forecast)
     return FakeStore
 
 
@@ -83,12 +83,15 @@ def test_pattern_structure_score_equals_runner_signals(monkeypatch):
     monkeypatch.setattr(runner, 'calibration_summary', lambda records: {})
     monkeypatch.setattr(runner, 'calibrate_probability', lambda p, records, horizon=None: {'probability': None, 'status': 'insufficient_history'})
     monkeypatch.setattr(runner, 'render_context', lambda pattern, calibration: 'x')
-    monkeypatch.setattr(runner, '_episode_duplicate', lambda *args: True)
+    monkeypatch.setattr(runner, '_episode_duplicate', lambda *args: False)
     monkeypatch.setattr(runner, 'analyze', lambda events, forecast, graph: {'analysis_provider': 'fallback', 'probability': 0, 'risk': 0, 'confidence': 0, 'scenario_answer': 'UNKNOWN', 'reason': 'gate'})
     monkeypatch.setattr(runner, 'build_forecast', lambda events: {'pattern_stage': 1, 'structure_score': 16, 'evidence_score': 0, 'next_event_horizon': '7-30d', 'next_stage': 'administrative_preparation', 'evidence_metrics': {'action_events': 0}})
     decision = runner.run()
     assert decision['pattern']['structure_score'] == 16
     assert 'structure_score=16' in decision['signals']
+    assert decision['probability'] is None and decision['risk'] is None
+    assert decision['confidence'] == 0
+    assert store.saved_forecasts == []
 
 
 def test_ai_called_retains_usage_on_gate_rejection(monkeypatch):
