@@ -63,37 +63,31 @@ def _collect_one(item):
 
 
 def _throttled_decision(store):
-    previous = store.last_decision()
-    if previous:
-        return {k: previous.get(k, v) for k, v in {
-            'probability': None, 'confidence': 0, 'risk': None, 'decision': 'WATCH',
-            'reason': 'AI call throttled; previous decision reused', 'signals': [],
-            'missing_indicators': [], 'next_event': 'UNKNOWN', 'horizon': 'UNKNOWN',
-            'forecast_basis': '', 'pattern': {}, 'scenario_answer': 'UNKNOWN',
-            'analysis_provider': 'cached'
-        }.items()}
+    # A failed reservation is not a new model result. Never reuse stale
+    # probabilities or provenance from the previous decision.
     return {
-        'scenario_id': SCENARIO_ID,
-        'scenario_question': SCENARIO_QUESTION,
-        'scenario_answer': 'UNKNOWN',
-        'probability': None,
-        'model_probability': None,
-        'confidence': 0,
-        'risk': None,
-        'model_risk': None,
-        'decision': 'WATCH',
-        'reason': 'AI call throttled; no reservation acquired',
-        'signals': [],
-        'missing_indicators': [],
-        'next_event': 'UNKNOWN',
-        'horizon': 'UNKNOWN',
-        'forecast_basis': '',
-        'analysis_provider': 'not_called',
-        'pattern': {},
-        'evidence_chain': {},
-        'analytical_status': 'NOT_ATTEMPTED',
+        "scenario_id": SCENARIO_ID,
+        "scenario_question": SCENARIO_QUESTION,
+        "scenario_answer": "UNKNOWN",
+        "probability": None,
+        "model_probability": None,
+        "confidence": 0,
+        "risk": None,
+        "model_risk": None,
+        "decision": "WATCH",
+        "reason": "AI call not attempted: reservation unavailable",
+        "signals": [],
+        "missing_indicators": [],
+        "next_event": "UNKNOWN",
+        "horizon": "UNKNOWN",
+        "forecast_basis": "",
+        "analysis_provider": "not_called",
+        "model_name": None,
+        "hallucination_guard": "not_run_reservation_unavailable",
+        "pattern": {},
+        "evidence_chain": {},
+        "analytical_status": "NOT_ATTEMPTED",
     }
-
 
 def _no_evidence_decision(pattern, chain, signals):
     return {
