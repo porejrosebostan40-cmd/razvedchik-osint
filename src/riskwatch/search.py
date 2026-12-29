@@ -4,6 +4,8 @@ import os
 import requests
 from urllib.parse import quote_plus, urlparse, parse_qs, unquote
 from .config import SETTINGS
+from .dates import extract_publication_date
+from .semantics import has_target
 
 HEADERS={"User-Agent":"RiskWatch/1.0 (+public-source-monitoring)"}
 SEARCH_ENGINE_DOMAINS=("duckduckgo.com","bing.com","google.com","yandex.ru","yandex.com")
@@ -116,7 +118,12 @@ def _extract_results(soup, source, targets, limit):
         else:
             sn=node.select_one(".b_caption p") if node else None
         if sn: snippet=sn.get_text(" ",strip=True)
-        out.append({"source":source,"url":_clean(a.get("href","")),"title":title,"snippet":snippet,"query":""})
+        item={"source":source,"url":_clean(a.get("href","")),"title":title,"snippet":snippet,"query":""}
+        if has_target(item):
+            item.update(extract_publication_date(item))
+        else:
+            item.update({"published_ts":None,"published":None})
+        out.append(item)
     print(
         f"DEBUG _extract_results source={source} raw={raw_results} "
         f"after_search={after_search_filter} after_site={after_site_filter} "
