@@ -27,7 +27,9 @@ def _clean(url):
             value=parse_qs(p.query).get("u",[""])[0]
             if value.startswith("a1"):
                 try:
-                    return base64.b64decode(value[2:] + "===").decode("utf-8",errors="ignore") or url
+                    payload=value[2:]
+                    payload += "=" * (-len(payload) % 4)
+                    return base64.urlsafe_b64decode(payload).decode("utf-8",errors="ignore") or url
                 except Exception:
                     pass
             if value.startswith("http"):
