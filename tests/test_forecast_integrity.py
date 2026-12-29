@@ -1,0 +1,124 @@
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from riskwatch.ai import _validate
+from riskwatch.config import REGIONS
+from riskwatch.forecast import _resolved, _timestamp, resolve_forecasts
+from riskwatch.runner import _scenario_expired, telegram
+
+
+def _record():
+    return {"forecast_id": "test", "scenario_id": "prisoner_mobilization",
+            "created_ts": 100, "deadline_ts": 200, "raw_probability": 40,
+            "issued_probability": 35, "resolved": False}
+
+
+def test_discovery_timestamp_is_not_publication_timestamp():
+    event = {"title": "Событие", "ts": 150, "discovered_ts": 150}
+    assert _timestamp(event) == 0
+    result = resolve_forecasts([_record()], [event], [], now=201)[0]
+    assert result["outcome"] is None
+    assert result["resolution_status"] == "unresolved_insufficient_coverage"
+    assert result["brier"] is None
+
+
+def test_negative_outcome_requires_full_unique_region_coverage_and_dated_event():
+    snapshots = []
+    for index in range(0, len(REGIONS), 5):
+        batch = REGIONS[index:index + 5]
+        snapshots.append({"window_ts": 110 + index, "regions_checked": batch,
+                          "regions_checked_count": len(batch), "queries_executed": 4,
+                          "queries_failed": 0, "dated_events_found": 1})
+    event = {"title": "В исправительной колонии прошёл культурный конкурс",
+             "url": "https://example.org/news", "published_ts": 150}
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] == 0
+    assert result["resolution_status"] == "resolved_observed_no_root_event"
+
+
+def test_repeated_single_region_does_not_satisfy_coverage():
+    snapshots = [{"window_ts": 120 + i, "regions_checked": ["Адыгея"],
+                  "regions_checked_count": 1, "queries_executed": 5,
+                  "queries_failed": 0, "dated_events_found": 1} for i in range(30)]
+    event = {"title": "Колония провела спортивный праздник",
+             "url": "https://example.org/a", "published_ts": 150}
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] is None
+    assert result["resolution_status"] == "unresolved_insufficient_coverage"
+
+
+def test_failed_queries_prevent_negative_resolution():
+    snapshots = [{"window_ts": 150, "regions_checked": list(REGIONS),
+                  "regions_checked_count": len(REGIONS), "queries_executed": 20,
+                  "queries_failed": 1, "dated_events_found": 1}]
+    event = {"title": "Колония провела мероприятие",
+             "url": "https://example.org/a", "published_ts": 150}
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] is None
+
+
+def test_free_llm_provider_is_not_mislabeled_as_openai():
+    validated = _validate({"verdict": "undetermined", "facts": [], "inferences": []},
+                          [], provider="freellmapi", model="local-model")
+    assert validated["analysis_provider"] == "freellmapi"
+    assert validated["model_name"] == "local-model"
+    assert validated["hallucination_guard"].startswith("passed_evidence_gate")
+
+
+def test_calibration_excludes_legacy_and_non_openai_records():
+    records = [
+        {"resolved": True, "outcome": 1, "scenario_id": "prisoner_mobilization",
+         "analysis_provider": "unknown_legacy", "analytical_status": "OK",
+         "legacy_unverified": True},
+        {"resolved": True, "outcome": 1, "scenario_id": "prisoner_mobilization",
+         "analysis_provider": "freellmapi", "analytical_status": "OK"},
+    ]
+    assert _resolved(records) == []
+
+
+def test_scenario_expires_after_end_of_valid_utc_day():
+    assert _scenario_expired(datetime(2027, 6, 30, 23, 59, tzinfo=timezone.utc)) is False
+    assert _scenario_expired(datetime(2027, 7, 1, 0, 0, tzinfo=timezone.utc)) is True
+
+
+def test_telegram_requires_json_ok_true(monkeypatch):
+    calls = []
+    class Response:
+        status_code = 200
+        def json(self):
+            return {"ok": False}
+    monkeypatch.setattr("riskwatch.runner.requests.post",
+                        lambda *args, **kwargs: calls.append(1) or Response())
+    monkeypatch.setattr("riskwatch.runner.SETTINGS",
+                        SimpleNamespace(telegram_token="token", telegram_chat_id="chat"))
+    result = telegram("test")
+    assert result["sent"] is False
+    assert result["status_code"] == 200
+    assert len(calls) == 1
+
+
+def test_telegram_retries_server_errors_then_succeeds(monkeypatch):
+    calls = []
+    class Response:
+        def __init__(self, status, payload):
+            self.status_code, self.payload = status, payload
+        def json(self):
+            return self.payload
+    responses = [Response(500, {}), Response(200, {"ok": True})]
+    def fake_post(*args, **kwargs):
+        calls.append(1)
+        return responses.pop(0)
+    monkeypatch.setattr("riskwatch.runner.requests.post", fake_post)
+    monkeypatch.setattr("riskwatch.runner.SETTINGS",
+                        SimpleNamespace(telegram_token="token", telegram_chat_id="chat"))
+    result = telegram("test")
+    assert result["sent"] is True
+    assert len(calls) == 2
+
+
+def test_scenario_and_limits_defaults():
+    from riskwatch.config import SETTINGS
+    assert SETTINGS.scenario_id == "prisoner_mobilization"
+    assert SETTINGS.scenario_valid_until == "2027-06-30"
+    assert SETTINGS.regional_batch_size == 5
+    assert SETTINGS.max_forecasts == 500
