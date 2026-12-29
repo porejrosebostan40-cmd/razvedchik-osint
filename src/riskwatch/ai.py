@@ -196,7 +196,7 @@ FILTER_SYSTEM = """Ты фильтр результатов поиска для 
 - Зарубежные новости
 - Дубликаты одной новости
 
-Ответ — строго JSON: {"relevant": [true/false для каждого результата], "reasons": ["краткая причина для каждого"]}""".replace("prisoner_mobilization", SCENARIO_ID)
+Ответ — строго JSON: {"relevant": [true/false для каждого результата], "reasons": ["краткая причина для каждого"]}""".replace("__SCENARIO_ID__", SCENARIO_ID).replace("__SCENARIO_QUESTION__", SCENARIO_QUESTION)
 
 
 def _call_openai(system: str, user: str, max_tokens: int = 500) -> dict:
