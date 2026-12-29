@@ -87,6 +87,23 @@ def test_planned_but_unexecuted_queries_prevent_negative_resolution():
     assert result["outcome"] is None
 
 
+
+def test_unrelated_dated_event_cannot_support_negative_resolution():
+    snapshots = [{
+        "window_ts": 150, "regions_checked": list(REGIONS),
+        "queries_generated": 20, "queries_executed": 20,
+        "queries_failed": 0, "dated_events_found": 1,
+    }]
+    unrelated = {
+        "title": "Онлайн-ставки и спортивные результаты",
+        "url": "https://example.org/sports",
+        "published_ts": 150,
+    }
+    result = resolve_forecasts([_record()], [unrelated], snapshots, now=201)[0]
+    assert result["outcome"] is None
+    assert result["resolution_status"] == "unresolved_insufficient_coverage"
+
+
 def test_free_llm_provider_is_not_mislabeled_as_openai():
     validated = _validate({"verdict": "undetermined", "facts": [], "inferences": []},
                           [], provider="freellmapi", model="local-model")
