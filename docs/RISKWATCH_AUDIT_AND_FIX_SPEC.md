@@ -276,14 +276,16 @@ ai_valid = (
 - `src/riskwatch/config.py`: параметры сценария, даты, batch size и лимита истории вынесены в Settings/env.
 - `src/riskwatch/ai.py`: вопрос сценария централизован; фактический провайдер и model_name сохраняются, FreeLLMAPI не маркируется как OpenAI.
 - `src/riskwatch/methodology.py`: scenario_id берётся из Settings.
-- `src/riskwatch/store.py`: discovered_ts и telemetry snapshots; лимит forecasts берётся из Settings.
+- `src/riskwatch/store.py`: discovered_ts и telemetry snapshots; лимит forecasts берётся из Settings; дубликаты событий дополняются позднее полученными publication dates.
 - `src/riskwatch/forecast.py`: публикационная дата больше не берётся из ts; реализован строгий negative Coverage Gate; unresolved outcome исключён из калибровки; калибровка требует подтверждённого OpenAI provenance.
-- `src/riskwatch/runner.py`: AI validity gate, запрет forecast при невалидном AI, региональный batch=5, 89 регионов/18 запусков, сценарный expiry, единый resolver, Telegram response/retry/result persistence.
+- `src/riskwatch/runner.py`: AI validity gate до калибровки, запрет forecast при невалидном AI, региональный batch=5, 89 регионов/18 запусков, сценарный expiry, единый resolver, Telegram response/retry/result persistence.
+- `src/riskwatch/cli.py`: в итоговый отчёт добавлены model_name и статус Telegram-доставки.
 - `scripts/migrate_state.py`: opt-in dry-run migration, резервная копия перед записью, legacy_unverified, сброс устаревшего cursor с записью в migration_log.
-- `tests/test_regional_rotation.py` и `tests/test_forecast_integrity.py`: обновлённая ротация и проверки временных меток, coverage, provenance, migration и Telegram.
+- `tests/test_regional_rotation.py`, `tests/test_forecast_integrity.py`, `tests/test_riskwatch.py`, `tests/test_architecture_invariants.py`, `tests/test_failure_modes.py`: обновлённая ротация и проверки временных меток, coverage, provenance, migration, Telegram, старых тестовых ожиданий.
+- `scripts/test_bing_decode.py`: диагностический скрипт защищён от выполнения при pytest collection.
 
 **Не выполнено автоматически:** миграция реального `riskwatch_state.json` не запускалась; рабочее состояние не изменялось. Перед применением миграции нужно выполнить dry-run на копии и отдельно проверить резервную копию.
 
-**Проверка CI:** GitHub Actions workflow `RiskWatch tests` запущен для последнего commit; на момент обновления документа он находится в очереди. Успешное прохождение pytest пока не подтверждено.
+**Проверка CI:** GitHub Actions `RiskWatch tests` завершился успешно на commit `f82ed8ef76df5957a6b810fde7c866e899d3a9ab`: `109 passed`. Более поздний commit с обновлением CLI-отчёта также отправлен в CI; его результат на момент этой записи ещё ожидается.
 
 **Ограничения:** ветка `main` не изменялась; PR не создавался и merge не выполнялся.
