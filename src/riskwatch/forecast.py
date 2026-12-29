@@ -234,7 +234,10 @@ def resolve_forecasts(records, events, telemetry_snapshots=None, now=None):
             continue
         start = float(rec.get("created_ts", 0))
         deadline = float(rec.get("deadline_ts", now))
-        window_events = _published_events_in_window(events, start, deadline)
+        window_events = [
+            event for event in _published_events_in_window(events, start, deadline)
+            if _has_target(event)
+        ]
         if _root_outcome(window_events, start_ts=start, end_ts=deadline):
             outcome, status = 1, "resolved_root_event"
         elif _coverage_is_sufficient(telemetry_snapshots, start, deadline) and window_events and not any(_root_event(e) for e in window_events):
