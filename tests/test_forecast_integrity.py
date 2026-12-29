@@ -1,4 +1,8 @@
 from datetime import datetime, timezone
+from pathlib import Path
+import json
+import subprocess
+import sys
 from types import SimpleNamespace
 
 from riskwatch.ai import _validate
@@ -164,3 +168,77 @@ def test_migration_marks_unknown_legacy_and_resets_stuck_cursor():
     assert state["forecasts"][0]["raw_probability"] == 0
     assert state["forecasts"][1]["analysis_provider"] == "openai"
     assert state["migration_log"][0]["old_regional_cursor"] == 750
+
+
+
+def test_published_root_event_resolves_positive_without_negative_coverage():
+    event = {
+        "title": "Заключенных направили на военную службу",
+        "url": "https://fsin.gov.ru/news/1",
+        "published_ts": 150,
+    }
+    result = resolve_forecasts([_record()], [event], [], now=201)[0]
+    assert result["outcome"] == 1
+    assert result["resolution_status"] == "resolved_root_event"
+
+
+def test_publication_outside_forecast_window_does_not_resolve_positive():
+    event = {
+        "title": "Заключенных направили на военную службу",
+        "url": "https://fsin.gov.ru/news/1",
+        "published_ts": 99,
+    }
+    result = resolve_forecasts([_record()], [event], [], now=201)[0]
+    assert result["outcome"] is None
+
+
+def test_zero_executed_queries_do_not_satisfy_negative_coverage():
+    snapshots = [{
+        "window_ts": 150, "regions_checked": list(REGIONS),
+        "regions_checked_count": len(REGIONS), "queries_executed": 0,
+        "queries_failed": 0, "dated_events_found": 1,
+    }]
+    event = {
+        "title": "Колония провела мероприятие",
+        "url": "https://example.org/a",
+        "published_ts": 150,
+    }
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] is None
+
+
+def test_migration_cli_dry_run_does_not_modify_state(tmp_path):
+    state_path = tmp_path / "state.json"
+    original = {
+        "forecasts": [{"forecast_id": "old", "raw_probability": 0}],
+        "regional_cursor": 750,
+        "regional_cycle": 0,
+    }
+    raw = json.dumps(original, ensure_ascii=False).encode("utf-8")
+    state_path.write_bytes(raw)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "migrate_state.py"
+    subprocess.run([sys.executable, str(script), "--state", str(state_path)],
+                   check=True, capture_output=True, text=True)
+    assert state_path.read_bytes() == raw
+    assert not state_path.with_suffix(".json.bak").exists()
+
+
+def test_migration_cli_apply_creates_backup_and_preserves_history(tmp_path):
+    state_path = tmp_path / "state.json"
+    original = {
+        "forecasts": [{"forecast_id": "old", "raw_probability": 0}],
+        "regional_cursor": 750,
+        "regional_cycle": 0,
+    }
+    raw = json.dumps(original, ensure_ascii=False).encode("utf-8")
+    state_path.write_bytes(raw)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "migrate_state.py"
+    subprocess.run([sys.executable, str(script), "--state", str(state_path), "--apply"],
+                   check=True, capture_output=True, text=True)
+    backup = state_path.with_suffix(".json.bak")
+    assert backup.read_bytes() == raw
+    migrated = json.loads(state_path.read_text(encoding="utf-8"))
+    assert migrated["regional_cursor"] == 0
+    assert migrated["forecasts"][0]["forecast_id"] == "old"
+    assert migrated["forecasts"][0]["legacy_unverified"] is True
+    assert migrated["migration_log"][0]["old_regional_cursor"] == 750
