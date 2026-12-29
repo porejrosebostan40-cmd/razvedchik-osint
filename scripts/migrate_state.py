@@ -22,6 +22,7 @@ def migrate(data):
         proven = (
             record.get("analysis_provider") == "openai"
             and record.get("analytical_status") == "OK"
+            and str(record.get("hallucination_guard", "")).startswith("passed_evidence_gate")
             and not record.get("legacy_unverified")
         )
         if not proven:
