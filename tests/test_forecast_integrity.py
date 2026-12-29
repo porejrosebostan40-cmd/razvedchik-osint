@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from riskwatch.ai import _validate
 from riskwatch.config import REGIONS
-from riskwatch.forecast import _resolved, _timestamp, resolve_forecasts
+from riskwatch.forecast import _resolved, _timestamp, forecast_record, calibration_summary, resolve_forecasts
 from riskwatch.runner import _ai_valid, _scenario_expired, telegram
 
 
@@ -256,3 +256,27 @@ def test_store_enriches_existing_event_with_later_publication_date(tmp_path):
     assert event["published_ts"] == 150
     assert event["discovered_ts"] > 0
     assert _timestamp(event) == 150
+
+
+
+def test_uncalibrated_model_probability_is_not_recorded_as_issued_probability():
+    forecast = {"scenario_id": "prisoner_mobilization", "next_event_horizon": "7-30d",
+                "next_stage": "administrative_preparation", "structure_score": 20,
+                "evidence_score": 10, "_events": []}
+    record = forecast_record(forecast, 45, now=100, calibrated_probability=None)
+    assert record["raw_probability"] == 45
+    assert record["issued_probability"] is None
+    resolved = resolve_forecasts([record], [{
+        "title": "Заключенных направили на военную службу",
+        "url": "https://fsin.gov.ru/news/1",
+        "published_ts": 150,
+    }], [], now=record["deadline_ts"] + 1)[0]
+    assert resolved["outcome"] == 1
+    assert resolved["issued_brier"] is None
+    summary = calibration_summary([{
+        **resolved,
+        "analysis_provider": "openai",
+        "analytical_status": "OK",
+    }])
+    assert summary["issued_brier"] is None
+    assert summary["issued_resolved"] == 0
