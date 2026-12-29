@@ -5,9 +5,9 @@ from .config import SETTINGS
 from .forecast import _source_family, TARGET_TERMS, ACTION_TERMS
 from .semantics import safe_root_event, has_target, is_negative
 
-SCENARIO_ID='prisoner_mobilization'
-SCENARIO_QUESTION='Будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе после 20 сентября 2026 года?'
-SYSTEM='''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе после 20 сентября 2026 года?\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''
+SCENARIO_ID = SETTINGS.scenario_id
+SCENARIO_QUESTION = SETTINGS.scenario_question
+SYSTEM=f'''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: {SCENARIO_QUESTION}\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''
 PRIMARY_DOMAINS=('kremlin.ru','government.ru','mil.ru','fsin.gov.ru','minjust.gov.ru','duma.gov.ru','council.gov.ru','publication.pravo.gov.ru','zakupki.gov.ru','gov.ru','epp.genproc.gov.ru')
 NEGATIVE_TERMS=('опроверг','не подтверд','отменен','отменён','отказ','не планируется','ложн','фейк','исключен','исключён')
 
@@ -84,7 +84,7 @@ def _validate_claim(claim,allowed):
     linked=[allowed[i] for i in ids]
     if not any(_has_target(e) and _has_action(e) for e in linked):return None
     return {'text':claim['text'].strip()[:600],'event_ids':ids}
-def _validate(result,events,forecast=None):
+def _validate(result,events,forecast=None,provider="openai",model=None):
     forecast=forecast or {}; allowed={_eid(e):e for e in events}; facts=[]; inf=[]
     raw_verdict=result.get('verdict', result.get('scenario_answer', result.get('assessment'))) if isinstance(result,dict) else None
     if not isinstance(raw_verdict,str): return _fallback(events,'AI response missing verdict; rejected',forecast)
@@ -93,7 +93,7 @@ def _validate(result,events,forecast=None):
         raw_facts=result.get('facts',[]); raw_inf=result.get('inferences',[])
         if (isinstance(raw_facts,list) and raw_facts) or (isinstance(raw_inf,list) and raw_inf):
             return _fallback(events,'AI undetermined response contained claims; rejected',forecast)
-        result.update({'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'scenario_answer':'UNKNOWN','probability':None,'confidence':0,'risk':None,'facts':[],'inferences':[],'evidence_event_ids':[],'missing_indicators':result.get('missing_indicators',[]) if isinstance(result.get('missing_indicators',[]),list) else [],'next_event':str(result.get('next_event','UNKNOWN'))[:500] or 'UNKNOWN','horizon':str(result.get('horizon','UNKNOWN'))[:100] or 'UNKNOWN','forecast_basis':str(result.get('forecast_basis',''))[:900],'pattern':forecast,'hallucination_guard':'passed_evidence_gate_valid_unknown','evidence_quality':'none_required_valid_unknown','evidence_domains':[],'evidence_families':0,'evidence_origins':0,'analysis_provider':'openai'})
+        result.update({'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'scenario_answer':'UNKNOWN','probability':None,'confidence':0,'risk':None,'facts':[],'inferences':[],'evidence_event_ids':[],'missing_indicators':result.get('missing_indicators',[]) if isinstance(result.get('missing_indicators',[]),list) else [],'next_event':str(result.get('next_event','UNKNOWN'))[:500] or 'UNKNOWN','horizon':str(result.get('horizon','UNKNOWN'))[:100] or 'UNKNOWN','forecast_basis':str(result.get('forecast_basis',''))[:900],'pattern':forecast,'hallucination_guard':'passed_evidence_gate_valid_unknown','evidence_quality':'none_required_valid_unknown','evidence_domains':[],'evidence_families':0,'evidence_origins':0,'analysis_provider':provider,'model_name':model})
         return result
     if verdict not in ('yes','no'):
         return _fallback(events,f'AI response has invalid verdict: {raw_verdict!r}',forecast)
@@ -120,7 +120,7 @@ def _validate(result,events,forecast=None):
     if answer=='YES' and not any(_has_root(e) for e in linked_events):answer='UNKNOWN'
     if answer=='NO' and not any(_has_negative(e) for e in linked_events):answer='UNKNOWN'
     if c>p:c=p
-    result.update({'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'scenario_answer':answer,'probability':p,'confidence':c,'risk':min(r,p),'facts':facts,'inferences':inf,'evidence_event_ids':used,'missing_indicators':result.get('missing_indicators',[]) if isinstance(result.get('missing_indicators',[]),list) else [],'next_event':str(result.get('next_event','UNKNOWN'))[:500] or 'UNKNOWN','horizon':str(result.get('horizon','UNKNOWN'))[:100] or 'UNKNOWN','forecast_basis':str(result.get('forecast_basis',''))[:900],'pattern':forecast,'hallucination_guard':'passed_evidence_gate_v2','evidence_quality':'corroborated_primary' if corroborated and primary else ('corroborated' if corroborated else 'single_source_or_nonindependent'),'evidence_domains':sorted(domains),'evidence_families':len(effective_families),'evidence_origins':len(origins),'analysis_provider':'openai'}); return result
+    result.update({'scenario_id':SCENARIO_ID,'scenario_question':SCENARIO_QUESTION,'scenario_answer':answer,'probability':p,'confidence':c,'risk':min(r,p),'facts':facts,'inferences':inf,'evidence_event_ids':used,'missing_indicators':result.get('missing_indicators',[]) if isinstance(result.get('missing_indicators',[]),list) else [],'next_event':str(result.get('next_event','UNKNOWN'))[:500] or 'UNKNOWN','horizon':str(result.get('horizon','UNKNOWN'))[:100] or 'UNKNOWN','forecast_basis':str(result.get('forecast_basis',''))[:900],'pattern':forecast,'hallucination_guard':'passed_evidence_gate_v2','evidence_quality':'corroborated_primary' if corroborated and primary else ('corroborated' if corroborated else 'single_source_or_nonindependent'),'evidence_domains':sorted(domains),'evidence_families':len(effective_families),'evidence_origins':len(origins),'analysis_provider':provider,'model_name':model}); return result
 def _save_ai_debug(response_data,validated=None):
     try:
         payload={'response':response_data,'validation':validated}
@@ -148,7 +148,8 @@ def analyze(events,forecast,evidence_graph=None):
         if not isinstance(result,dict):raise ValueError('model JSON is not object')
         result.setdefault('decision','WATCH'); result.setdefault('reason','OpenAI analysis completed')
         print(f"DEBUG: AI raw verdict={result.get('verdict')!r}")
-        validated=_validate(result,events,forecast); validated['usage']=usage
+        actual_provider = "freellmapi" if use_freellmapi else "openai"
+        validated=_validate(result,events,forecast,provider=actual_provider,model=model); validated['usage']=usage
         if validated.get('reason'):
             print(f"DEBUG: calling _save_ai_debug, reason={validated.get('reason')!r}")
             _save_ai_debug(response,validated)
@@ -393,9 +394,8 @@ def _web_search_output(response):
     return has_search, citations, "\n".join(texts)
 
 
-WEB_SEARCH_SYSTEM = """Ты аналитическое ядро RiskWatch.
-Корневой сценарий: будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний,
-мобилизовывать/привлекать к военной службе после 20 сентября 2026 года?
+WEB_SEARCH_SYSTEM = f"""Ты аналитическое ядро RiskWatch.
+Корневой сценарий: {SCENARIO_QUESTION}
 
 Проведи самостоятельное веб-исследование через web_search. Используй методологию ниже.
 Не считай обсуждение, общую новость или повтор публикации доказательством реализации.
