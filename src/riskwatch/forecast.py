@@ -201,13 +201,15 @@ def _published_events_in_window(events, start_ts, end_ts):
 def _coverage_is_sufficient(snapshots, start_ts, end_ts, expected_regions=89):
     relevant = [s for s in snapshots if start_ts <= float(s.get("window_ts", 0) or 0) <= end_ts]
     checked = {str(r).strip() for s in relevant for r in s.get("regions_checked", []) if str(r).strip()}
+    queries_generated = sum(int(s.get("queries_generated", 0) or 0) for s in relevant)
     queries_executed = sum(int(s.get("queries_executed", 0) or 0) for s in relevant)
     queries_failed = sum(int(s.get("queries_failed", 0) or 0) for s in relevant)
     dated_events_found = sum(int(s.get("dated_events_found", 0) or 0) for s in relevant)
     return (
         bool(relevant)
         and len(checked) >= expected_regions
-        and queries_executed > 0
+        and queries_generated > 0
+        and queries_executed == queries_generated
         and queries_failed == 0
         and dated_events_found > 0
     )
