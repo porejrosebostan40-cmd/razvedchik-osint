@@ -7,14 +7,14 @@ from .config import SETTINGS, REGIONS, SOURCE_TEMPLATES, REGIONAL_TEMPLATES, COR
 from .search import search
 from .store import Store
 from .ai import analyze
-from .forecast import build_forecast, forecast_record, calibration_summary, calibrate_probability, render_context, _stage, _timestamp, _brier, _has_target
+from .forecast import build_forecast, forecast_record, calibration_summary, calibrate_probability, render_context, _stage, _timestamp, _has_target, resolve_forecasts
 from .evidence import build_evidence_graph, compact_chain
 from .semantics import safe_root_event
 
-BATCH_SIZE = 30
+BATCH_SIZE = SETTINGS.regional_batch_size
 MAX_WORKERS = 8
-SCENARIO_ID = 'prisoner_mobilization'
-SCENARIO_QUESTION = 'Будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе после 20 сентября 2026 года?'
+SCENARIO_ID = SETTINGS.scenario_id
+SCENARIO_QUESTION = SETTINGS.scenario_question
 
 
 def _region(label):
@@ -25,8 +25,7 @@ def _region(label):
 
 
 def _regional_matrix():
-    terms = ' OR '.join(f'"{x}"' for x in CORE_TERMS)
-    return [(f'{n}: {r}', t.format(region=r, terms=terms)) for r in REGIONS for n, t in REGIONAL_TEMPLATES]
+    return [(f"region: {region}", region) for region in REGIONS]
 
 
 def _queries(now):
@@ -44,18 +43,11 @@ def _queries(now):
 def _queries_from_cursor(cursor=0):
     terms = ' OR '.join(f'"{x}"' for x in CORE_TERMS)
     core = [(n, t.format(terms=terms)) for n, t in SOURCE_TEMPLATES]
-    regional = _regional_matrix()
-    if not regional:
-        return core, int(cursor or 0), False
-    start = int(cursor or 0) % len(regional)
-    remaining = len(regional) - start
-    batch_len = min(BATCH_SIZE, remaining)
-    batch = regional[start:start + batch_len]
-    next_cursor = start + batch_len
-    wrapped = next_cursor == len(regional)
-    if wrapped:
-        next_cursor = 0
-    return core + batch, next_cursor, wrapped
+    start = int(cursor or 0) % len(REGIONS)
+    end = min(start + BATCH_SIZE, len(REGIONS))
+    batch = [(f"region: {region}", region) for region in REGIONS[start:end]]
+    wrapped = end == len(REGIONS)
+    return core + batch, (0 if wrapped else end), wrapped
 
 
 def _collect_one(item):
@@ -143,12 +135,33 @@ def _analytical_status(decision):
 
 
 def telegram(text):
+    result = {"sent": False, "status_code": None, "error": None}
     if not SETTINGS.telegram_token or not SETTINGS.telegram_chat_id:
-        return
-    try:
-        requests.post(f'https://api.telegram.org/bot{SETTINGS.telegram_token}/sendMessage', json={'chat_id': SETTINGS.telegram_chat_id, 'text': text[:4000]}, timeout=20)
-    except requests.RequestException:
-        pass
+        result["error"] = "telegram_not_configured"
+        return result
+    for attempt in range(3):
+        try:
+            response = requests.post(
+                f"https://api.telegram.org/bot{SETTINGS.telegram_token}/sendMessage",
+                json={"chat_id": SETTINGS.telegram_chat_id, "text": text[:4000]},
+                timeout=20,
+            )
+            result["status_code"] = response.status_code
+            try:
+                payload = response.json()
+            except ValueError:
+                payload = {}
+            if response.status_code == 200 and payload.get("ok") is True:
+                result["sent"] = True
+                return result
+            result["error"] = str(payload.get("description") or f"telegram_http_{response.status_code}")[:300]
+            if response.status_code not in (429, 500, 502, 503, 504) or attempt == 2:
+                return result
+        except requests.RequestException as exc:
+            result["error"] = f"{type(exc).__name__}: {str(exc)[:250]}"
+            if attempt == 2:
+                return result
+    return result
 
 
 def _evidence_ids(events):
@@ -162,36 +175,6 @@ def _episode_duplicate(store, forecast, evidence_ids):
     fp = forecast_record(forecast, 0, evidence_ids=evidence_ids).get('evidence_fingerprint')
     now = datetime.now(timezone.utc).timestamp()
     return any(r.get('evidence_fingerprint') == fp and now - float(r.get('created_ts', 0)) < 6 * 3600 for r in recent)
-
-
-def _root_outcome(events, start_ts, end_ts):
-    for e in events:
-        ts = _timestamp(e)
-        if not ts:
-            continue
-        if ts < start_ts or ts > end_ts:
-            continue
-        if safe_root_event(e):
-            return True
-    return False
-
-
-def _resolve_forecasts(records, events, now=None):
-    now = float(now if now is not None else datetime.now(timezone.utc).timestamp())
-    out = []
-    for rec in records:
-        if rec.get('resolved') or now < float(rec.get('deadline_ts', 0)):
-            out.append(rec)
-            continue
-        start = float(rec.get('created_ts', 0))
-        deadline = float(rec.get('deadline_ts', now))
-        outcome = 1 if _root_outcome(events, start, deadline) else 0
-        rec = dict(rec)
-        raw = rec.get('raw_probability', rec.get('probability', 0))
-        issued = rec.get('issued_probability', raw)
-        rec.update({'resolved': True, 'outcome': outcome, 'resolved_ts': now, 'brier': _brier(raw, outcome), 'issued_brier': _brier(issued, outcome)})
-        out.append(rec)
-    return out
 
 
 def _retrieval_telemetry(items, collected, new_events=0, previous_total=0):
@@ -228,6 +211,7 @@ def _collect_region_batch(store, regions_batch):
         "regions_planned": len(regions_batch),
         "queries_generated": 0,
         "queries_executed": 0,
+        "queries_failed": 0,
         "raw_results": 0,
         "after_search_url_filter": 0,
         "after_site_filter": 0,
@@ -252,6 +236,7 @@ def _collect_region_batch(store, regions_batch):
                     e["query"] = q
                 region_events.extend(results)
             except Exception:
+                telemetry["queries_failed"] += 1
                 continue
 
         print(f"DEBUG region={region} queries={len(queries)} region_events={len(region_events)}", file=__import__("sys").stderr, flush=True)
@@ -263,13 +248,32 @@ def _collect_region_batch(store, regions_batch):
     return all_events, telemetry
 
 
+def _scenario_expired(now=None):
+    now = now or datetime.now(timezone.utc)
+    try:
+        valid_until = datetime.strptime(SETTINGS.scenario_valid_until, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise ValueError("RISKWATCH_SCENARIO_VALID_UNTIL must use YYYY-MM-DD") from exc
+    return now.date() > valid_until
+
+
 def run():
     store = Store()
+    if _scenario_expired():
+        return {
+            "scenario_id": SCENARIO_ID,
+            "scenario_question": SCENARIO_QUESTION,
+            "scenario_answer": "UNKNOWN",
+            "probability": None,
+            "risk": None,
+            "confidence": 0,
+            "analysis_provider": "not_called",
+            "analytical_status": "SCENARIO_EXPIRED",
+            "reason": "SCENARIO_EXPIRED",
+        }
 
-    BATCH_SIZE = 1
     cursor = int(store.get_meta("regional_cursor", 0) or 0)
     cycle = int(store.get_meta("regional_cycle", 0) or 0)
-
     start = cursor % len(REGIONS)
     end = min(start + BATCH_SIZE, len(REGIONS))
     regions_batch = REGIONS[start:end]
@@ -277,12 +281,23 @@ def run():
     next_cursor = 0 if wrapped else end
 
     events, telemetry = _collect_region_batch(store, regions_batch)
-
-    if not wrapped:
-        store.set_meta("regional_cursor", next_cursor)
-    else:
+    telemetry["regions_checked"] = list(regions_batch)
+    telemetry["dated_events_found"] = sum(bool(_timestamp(e)) for e in events)
+    if wrapped:
         store.set_meta("regional_cursor", 0)
         store.set_meta("regional_cycle", cycle + 1)
+    else:
+        store.set_meta("regional_cursor", next_cursor)
+
+    store.record_telemetry({
+        "window_ts": datetime.now(timezone.utc).timestamp(),
+        "regions_checked": list(regions_batch),
+        "regions_checked_count": len(set(regions_batch)),
+        "queries_executed": int(telemetry.get("queries_executed", 0)),
+        "queries_failed": int(telemetry.get("queries_failed", 0)),
+        "dated_events_found": int(telemetry.get("dated_events_found", 0)),
+        "regional_cycle": int(store.get_meta("regional_cycle", cycle) or 0),
+    })
 
     previous_total = len(store.recent(3000))
 
@@ -308,7 +323,7 @@ def run():
     telemetry["events_added"] = new_events
 
     all_events = store.recent(3000)
-    resolved = _resolve_forecasts(store.forecasts(), all_events)
+    resolved = resolve_forecasts(store.forecasts(), all_events, store.telemetry())
     if resolved != store.forecasts():
         store.replace_forecasts(resolved)
 
@@ -339,17 +354,26 @@ def run():
         decision = _throttled_decision(store)
 
     raw_model_probability = decision.get("probability")
-    model_probability = int(raw_model_probability) if isinstance(raw_model_probability, (int, float)) else 0
+    ai_valid = (
+        decision.get("analysis_provider") == "openai"
+        and decision.get("analytical_status") == "OK"
+        and str(decision.get("hallucination_guard", "")).startswith("passed_evidence_gate")
+        and isinstance(raw_model_probability, (int, float))
+    )
+    model_probability = int(raw_model_probability) if ai_valid else None
     horizon = pattern.get("next_event_horizon")
-    cal = calibrate_probability(model_probability, resolved, horizon=horizon)
-    calibrated = cal.get("status") in ("preliminary", "measured")
+    cal = calibrate_probability(model_probability, resolved, horizon=horizon) if ai_valid else {
+        "probability": None, "status": "invalid_ai_or_missing_probability",
+        "sample": len([x for x in resolved if x.get("outcome") in (0, 1)]),
+    }
+    calibrated = ai_valid and cal.get("status") in ("preliminary", "measured")
     calibrated_probability = float(cal.get("probability")) if calibrated else None
     issued_probability = calibrated_probability if calibrated else None
 
-    decision["model_probability"] = model_probability if raw_model_probability is not None else None
+    decision["model_probability"] = model_probability
     decision["probability"] = issued_probability
     decision["probability_calibration"] = cal
-    decision["model_risk"] = int(decision.get("risk", 0)) if decision.get("risk") is not None else 0
+    decision["model_risk"] = int(decision["risk"]) if ai_valid and decision.get("risk") is not None else None
     decision["risk"] = round(issued_probability) if calibrated else None
     decision["pattern"] = pattern
     decision["signals"] = signals
@@ -362,20 +386,28 @@ def run():
     decision["analytical_status"] = _analytical_status(decision)
 
     evidence_ids = _evidence_ids(all_events)
-    if not _episode_duplicate(store, pattern, evidence_ids):
-        store.save_forecast(forecast_record(pattern, model_probability, evidence_ids=evidence_ids, calibrated_probability=issued_probability))
+    if ai_valid and not _episode_duplicate(store, pattern, evidence_ids):
+        forecast = forecast_record(pattern, model_probability, evidence_ids=evidence_ids, calibrated_probability=issued_probability)
+        forecast.update({
+            "analysis_provider": decision.get("analysis_provider"),
+            "analytical_status": decision.get("analytical_status"),
+            "model_name": decision.get("model_name"),
+            "legacy_unverified": False,
+        })
+        store.save_forecast(forecast)
     store.save_decision(decision)
 
     p = float(decision.get("probability")) if decision.get("probability") is not None else None
     c = int(decision.get("confidence", 0))
     answer = decision.get("scenario_answer", "UNKNOWN")
     structural_warning = (not calibrated and int(pattern.get("evidence_score", 0)) >= 75 and int(pattern.get("structure_score", 0)) >= 65 and int(chain.get("metrics", {}).get("chain_score", 0)) >= 55)
-    if (calibrated and p >= SETTINGS.alert_threshold) or structural_warning:
+    if (calibrated and p is not None and p >= SETTINGS.alert_threshold) or structural_warning:
         alert_type = "CALIBRATED_RISK_ALERT" if calibrated else "STRUCTURAL_WARNING_UNCALIBRATED"
         probability_text = f"{p:.1f}%" if p is not None else "UNAVAILABLE"
-        telegram("RISKWATCH %s\n\n%s\n\nОтвет системы: %s\nКалиброванная вероятность: %s\nМодельная некалиброванная оценка: %s%%\nМодельный риск: %s/100\nУверенность модели: %s%%\n\nСледующий вероятный шаг: %s\nГоризонт: %s\nЦепь доказательств: %s/100\n\n%s\n\nСигналы: %s\nОтсутствующие индикаторы: %s" % (
-            alert_type, SCENARIO_QUESTION, answer, probability_text, decision.get("model_probability", 0), decision.get("model_risk", 0), c,
+        delivery = telegram("RISKWATCH %s\n\n%s\n\nОтвет системы: %s\nКалиброванная вероятность: %s\nМодельная некалиброванная оценка: %s\nМодельный риск: %s/100\nУверенность модели: %s%%\n\nСледующий вероятный шаг: %s\nГоризонт: %s\nЦепь доказательств: %s/100\n\n%s\n\nСигналы: %s\nОтсутствующие индикаторы: %s" % (
+            alert_type, SCENARIO_QUESTION, answer, probability_text, decision.get("model_probability") if decision.get("model_probability") is not None else "UNAVAILABLE", decision.get("model_risk") if decision.get("model_risk") is not None else "UNAVAILABLE", c,
             decision.get("next_event", "UNKNOWN"), decision.get("horizon", "UNKNOWN"), chain.get("metrics", {}).get("chain_score", 0), decision.get("reason", ""),
             "; ".join(decision.get("signals", [])[:6]), "; ".join(decision.get("missing_indicators", [])[:6])
         ))
+        decision["telegram_delivery"] = delivery
     return decision
