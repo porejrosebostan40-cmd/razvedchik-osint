@@ -39,7 +39,7 @@ def main():
 
         env = os.environ.copy()
         env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
-        env["RISKWATCH_STATE"] = str(state_copy)
+        env["RISKWATCH_DB"] = str(state_copy)
         env["OPENAI_API_KEY"] = ""
         env["FREELLMAPI_API_KEY"] = ""
         env["FREELLMAPI_BASE_URL"] = ""
