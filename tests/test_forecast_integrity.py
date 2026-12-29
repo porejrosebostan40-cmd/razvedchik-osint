@@ -422,7 +422,7 @@ def test_throttled_decision_does_not_reuse_stale_probability_or_provenance():
     assert _ai_valid(decision) is False
 
 
-def test_reservation_unavailable_run_advances_five_regions_without_forecast(monkeypatch):
+def test_reservation_unavailable_run_advances_five_regions_without_forecast(monkeypatch, capsys):
     import riskwatch.runner as runner
     from riskwatch.config import REGIONS
     event = {
@@ -476,7 +476,10 @@ def test_reservation_unavailable_run_advances_five_regions_without_forecast(monk
     monkeypatch.setattr(runner, "compact_chain", lambda _graph: {"metrics": {"chain_score": 0}})
     monkeypatch.setenv("RESERVATION_OK", "false")
 
-    result = runner.run()
+    import riskwatch.cli as cli
+    monkeypatch.setattr(cli, "run", runner.run)
+    cli.main()
+    result = json.loads(capsys.readouterr().out)
     assert store.meta["regional_cursor"] == 5
     assert store.meta["regional_cycle"] == 0
     assert store.snapshots[-1]["regions_checked"] == REGIONS[:5]
