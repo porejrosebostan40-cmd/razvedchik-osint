@@ -404,6 +404,74 @@ def test_throttled_decision_does_not_reuse_stale_probability_or_provenance():
     assert decision["scenario_answer"] == "UNKNOWN"
     assert _ai_valid(decision) is False
 
+
+def test_reservation_unavailable_run_advances_five_regions_without_forecast(monkeypatch):
+    import riskwatch.runner as runner
+    from riskwatch.config import REGIONS
+    event = {
+        "url": "https://fsin.gov.ru/news/example",
+        "title": "В исправительном учреждении опубликовано сообщение",
+        "snippet": "Официальная информация учреждения",
+        "published_ts": 1000,
+        "ts": 1000,
+        "region": REGIONS[0],
+    }
+    class FakeStore:
+        def __init__(self):
+            self.meta = {"regional_cursor": 0, "regional_cycle": 0}
+            self.snapshots = []
+            self.decisions = []
+            self.saved_forecasts = []
+        def get_meta(self, key, default=None):
+            return self.meta.get(key, default)
+        def set_meta(self, key, value):
+            self.meta[key] = value
+        def record_telemetry(self, snapshot):
+            self.snapshots.append(snapshot)
+        def telemetry(self):
+            return self.snapshots
+        def recent(self, limit=3000):
+            return [event]
+        def add_events(self, events):
+            return 0
+        def forecasts(self):
+            return list(self.saved_forecasts)
+        def replace_forecasts(self, records):
+            self.saved_forecasts = list(records)
+        def save_forecast(self, record):
+            self.saved_forecasts.append(record)
+        def save_decision(self, decision):
+            self.decisions.append(decision)
+    store = FakeStore()
+    monkeypatch.setattr(runner, "Store", lambda: store)
+    monkeypatch.setattr(runner, "_scenario_expired", lambda: False)
+    monkeypatch.setattr(runner, "_collect_region_batch", lambda _store, regions: (
+        [event],
+        {
+            "regions_checked": list(regions),
+            "queries_generated": 5,
+            "queries_executed": 5,
+            "queries_failed": 0,
+            "dated_events_found": 1,
+        },
+    ))
+    monkeypatch.setattr(runner, "build_evidence_graph", lambda _events: {"nodes": [{"id": "e1"}]})
+    monkeypatch.setattr(runner, "compact_chain", lambda _graph: {"metrics": {"chain_score": 0}})
+    monkeypatch.setenv("RESERVATION_OK", "false")
+
+    result = runner.run()
+    assert store.meta["regional_cursor"] == 5
+    assert store.meta["regional_cycle"] == 0
+    assert store.snapshots[-1]["regions_checked"] == REGIONS[:5]
+    assert len(set(store.snapshots[-1]["regions_checked"])) == 5
+    assert result["probability"] is None
+    assert result["risk"] is None
+    assert result["model_probability"] is None
+    assert result["model_risk"] is None
+    assert result["confidence"] == 0
+    assert result["analysis_provider"] == "not_called"
+    assert store.saved_forecasts == []
+
 def test_migration_real_repository_state_on_temp_copy(tmp_path):
     import hashlib
     import os
