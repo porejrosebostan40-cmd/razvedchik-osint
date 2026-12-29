@@ -216,6 +216,7 @@ def _collect_region_batch(store, regions_batch):
         "queries_generated": 0,
         "queries_executed": 0,
         "queries_failed": 0,
+        "network_requests_failed": 0,
         "raw_results": 0,
         "after_search_url_filter": 0,
         "after_site_filter": 0,
@@ -239,9 +240,16 @@ def _collect_region_batch(store, regions_batch):
         for q in queries:
             try:
                 results = search(q)
+                search_telemetry = getattr(results, "telemetry", {}) or {}
+                telemetry["network_requests_failed"] += int(search_telemetry.get("request_failures", 0) or 0)
+                request_successes = search_telemetry.get("request_successes")
+                if request_successes is not None and int(request_successes) <= 0:
+                    telemetry["queries_failed"] += 1
+                    region_failed = True
+                    continue
                 telemetry["queries_executed"] += 1
                 for key in ("raw_results", "after_search_url_filter", "after_site_filter"):
-                    telemetry[key] += results.telemetry.get(key, 0)
+                    telemetry[key] += int(search_telemetry.get(key, 0) or 0)
                 for e in results:
                     e["region"] = region
                     e["kind"] = f"AI-planned: {region}"
@@ -315,6 +323,7 @@ def run():
         "queries_generated": int(telemetry.get("queries_generated", 0)),
         "queries_executed": int(telemetry.get("queries_executed", 0)),
         "queries_failed": int(telemetry.get("queries_failed", 0)),
+        "network_requests_failed": int(telemetry.get("network_requests_failed", 0)),
         "dated_events_found": int(telemetry.get("dated_events_found", 0)),
         "regional_cycle": int(store.get_meta("regional_cycle", cycle) or 0),
     }
