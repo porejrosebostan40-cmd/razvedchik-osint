@@ -101,8 +101,8 @@ def test_duckduckgo_redirect_is_unwrapped():
 
 
 def test_bing_ck_a_redirect_is_unwrapped():
-    target = "https://example.org/story?id=1"
-    token = "a1" + base64.b64encode(target.encode()).decode().rstrip("=")
+    target = "https://example.org/??"
+    token = "a1" + base64.urlsafe_b64encode(target.encode()).decode().rstrip("=")
     wrapped = "https://www.bing.com/ck/a?u=" + quote(token, safe="")
     assert _clean(wrapped) == target
 
