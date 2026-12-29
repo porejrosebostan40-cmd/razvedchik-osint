@@ -102,7 +102,7 @@ def test_ai_called_retains_usage_on_gate_rejection(monkeypatch):
     events = [{'url': 'https://fsin.gov.ru/a', 'title': 'ФСИН порядок для заключенных', 'snippet': 'порядок'}]
     forecast = {'pattern_stage': 1, 'structure_score': 16}
     result = ai.analyze(events, forecast, {'nodes': []})
-    assert result['analysis_provider'] == 'fallback'
+    assert result['analysis_provider'] == 'openai'
     assert result['reason'] == 'AI claims failed semantic evidence gate; rejected'
     assert result['usage']['total_tokens'] == 20
     assert 'build_forecast' not in inspect.getsource(ai)
