@@ -4,9 +4,9 @@ from .runner import run
 REPORT_KEYS = (
     'scenario_question', 'scenario_answer', 'probability', 'model_probability',
     'probability_calibration', 'risk', 'model_risk', 'confidence',
-    'analysis_provider', 'reason', 'signals', 'missing_indicators',
+    'analysis_provider', 'model_name', 'reason', 'signals', 'missing_indicators',
     'next_event', 'horizon', 'pattern', 'calibration', 'evidence_chain',
-    'forecast_basis', 'analytical_status', 'hallucination_guard'
+    'forecast_basis', 'analytical_status', 'hallucination_guard', 'telegram_delivery'
 )
 PATTERN_KEYS = (
     'scenario_id', 'pattern_stage', 'pattern_stage_name', 'observed_stages',
