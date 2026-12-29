@@ -395,6 +395,7 @@ def run():
             "legacy_unverified": False,
         })
         store.save_forecast(forecast)
+    decision["calibration"] = calibration_summary(store.forecasts())
     store.save_decision(decision)
 
     p = float(decision.get("probability")) if decision.get("probability") is not None else None
