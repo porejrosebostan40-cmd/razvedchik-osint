@@ -1,8 +1,5 @@
 name: RiskWatch isolated live smoke
 on:
-  push:
-    branches:
-      - fix/riskwatch-integrity-p0
   workflow_dispatch:
 permissions:
   contents: read
