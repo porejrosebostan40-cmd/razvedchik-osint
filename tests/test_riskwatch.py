@@ -110,7 +110,7 @@ def test_walk_forward_calibration_needs_history_and_uses_prior_bins():
 
 def test_calibration_summary_is_not_measured_too_early():
     from riskwatch.forecast import calibration_summary
-    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":i%2,"brier":0.25} for i in range(99)]; assert calibration_summary(records)["calibration_status"]=="preliminary"; records.append({"resolved":True,"scenario_id":"prisoner_mobilization","probability":50,"outcome":1,"brier":0.25}); assert calibration_summary(records)["calibration_status"]=="measured"
+    records=[{"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":i%2,"brier":0.25} for i in range(99)]; assert calibration_summary(records)["calibration_status"]=="preliminary"; records.append({"resolved":True,"scenario_id":"prisoner_mobilization","analysis_provider":"openai","analytical_status":"OK","probability":50,"outcome":1,"brier":0.25}); assert calibration_summary(records)["calibration_status"]=="measured"
 
 def test_issued_probability_is_evaluated_separately():
     from riskwatch.forecast import calibration_summary
