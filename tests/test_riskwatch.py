@@ -30,15 +30,15 @@ def test_store_roundtrip():
 def test_root_scenario_is_prison_mobilization():
     from riskwatch.ai import SCENARIO_ID, SCENARIO_QUESTION, _fallback
     assert SCENARIO_ID=="prisoner_mobilization" and "исправительных колоний" in SCENARIO_QUESTION and "мобилизовывать" in SCENARIO_QUESTION
-    d=_fallback([],"test"); assert d["scenario_id"]==SCENARIO_ID and d["scenario_answer"]=="UNKNOWN" and d["probability"]==0
+    d=_fallback([],"test"); assert d["scenario_id"]==SCENARIO_ID and d["scenario_answer"]=="UNKNOWN" and d["probability"] is None
 
 def test_ai_fallback_function():
     from riskwatch.ai import _fallback
-    d=_fallback([],"test"); assert d["probability"]==0 and d["confidence"]==0 and d["risk"]==0 and d["decision"]=="WATCH"
+    d=_fallback([],"test"); assert d["probability"] is None and d["confidence"]==0 and d["risk"] is None and d["decision"]=="WATCH"
 
 def test_ai_rejects_unlinked_claims():
     from riskwatch.ai import _validate, _eid
-    events=[{"url":"https://example.org/a","title":"A","kind":"source-a"}]; result={"probability":99,"confidence":99,"risk":99,"facts":[],"inferences":[],"evidence_event_ids":["fake"],"scenario_answer":"YES"}; d=_validate(result,events); assert d["probability"]==0 and d["scenario_answer"]=="UNKNOWN"
+    events=[{"url":"https://example.org/a","title":"A","kind":"source-a"}]; result={"probability":99,"confidence":99,"risk":99,"facts":[],"inferences":[],"evidence_event_ids":["fake"],"scenario_answer":"YES"}; d=_validate(result,events); assert d["probability"] is None and d["risk"] is None and d["scenario_answer"]=="UNKNOWN"
 
 def test_ai_requires_domain_independence_not_kind_labels():
     from riskwatch.ai import _validate, _eid
@@ -61,7 +61,7 @@ def test_ai_semantic_gate_requires_target_and_action():
     events=[{"url":"https://fsin.gov.ru/a","title":"ФСИН сообщила о порядке работы","snippet":"новые правила"}]
     eid=_eid(events[0]); result={"probability":90,"confidence":90,"risk":90,"facts":[{"text":"unsupported claim","event_ids":[eid]}],"inferences":[],"scenario_answer":"YES"}
     d=_validate(result,events)
-    assert d["analysis_provider"]=="fallback" and d["probability"]==0 and d["scenario_answer"]=="UNKNOWN"
+    assert d["analysis_provider"]=="openai" and d["probability"] is None and d["risk"] is None and d["scenario_answer"]=="UNKNOWN"
 
 def test_ai_semantic_gate_rejects_yes_without_root_signal():
     from riskwatch.ai import _validate, _eid
