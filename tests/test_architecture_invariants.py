@@ -35,8 +35,11 @@ def test_build_forecast_called_exactly_once_in_no_evidence_run(monkeypatch):
     import riskwatch.runner as runner
     calls = []
     monkeypatch.setattr(runner, 'Store', _fake_store())
-    monkeypatch.setattr(runner, '_queries_from_cursor', lambda cursor: ([('Federal', 'q')], 0, False))
-    monkeypatch.setattr(runner, '_collect_one', lambda item: ([], False))
+    monkeypatch.setattr(runner, '_collect_region_batch', lambda store, regions: ([], {
+        "regions_planned": len(regions), "queries_generated": 0, "queries_executed": 0,
+        "queries_failed": 0, "raw_results": 0, "after_search_url_filter": 0,
+        "after_site_filter": 0, "after_ai_filter": 0, "events_added": 0,
+    }))
     monkeypatch.setattr(runner, 'build_evidence_graph', lambda events: {'nodes': []})
     monkeypatch.setattr(runner, 'compact_chain', lambda graph: {'metrics': {}})
     monkeypatch.setattr(runner, 'calibration_summary', lambda records: {})
@@ -69,9 +72,12 @@ def test_pattern_structure_score_equals_runner_signals(monkeypatch):
         def save_forecast(self, forecast): pass
     store = FakeStore()
     monkeypatch.setattr(runner, 'Store', lambda: store)
-    monkeypatch.setattr(runner, '_queries_from_cursor', lambda cursor: ([('Federal', 'q')], 0, False))
     event = {'url': 'https://fsin.gov.ru/a', 'title': 'ФСИН порядок для заключенных', 'snippet': 'порядок'}
-    monkeypatch.setattr(runner, '_collect_one', lambda item: ([dict(event)], False))
+    monkeypatch.setattr(runner, '_collect_region_batch', lambda store, regions: ([dict(event)], {
+        "regions_planned": len(regions), "queries_generated": 1, "queries_executed": 1,
+        "queries_failed": 0, "raw_results": 1, "after_search_url_filter": 1,
+        "after_site_filter": 1, "after_ai_filter": 1, "events_added": 0,
+    }))
     monkeypatch.setattr(runner, 'build_evidence_graph', lambda events: {'nodes': {'x': {}}})
     monkeypatch.setattr(runner, 'compact_chain', lambda graph: {'metrics': {}})
     monkeypatch.setattr(runner, 'calibration_summary', lambda records: {})
