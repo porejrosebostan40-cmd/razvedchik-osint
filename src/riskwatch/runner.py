@@ -123,6 +123,15 @@ def _no_evidence_decision(pattern, chain, signals):
     }
 
 
+def _ai_valid(decision):
+    return (
+        decision.get("analysis_provider") == "openai"
+        and decision.get("analytical_status") == "OK"
+        and str(decision.get("hallucination_guard", "")).startswith("passed_evidence_gate")
+        and isinstance(decision.get("probability"), (int, float))
+    )
+
+
 def _analytical_status(decision):
     provider = decision.get('analysis_provider')
     if provider == 'fallback':
@@ -354,12 +363,7 @@ def run():
         decision = _throttled_decision(store)
 
     raw_model_probability = decision.get("probability")
-    ai_valid = (
-        decision.get("analysis_provider") == "openai"
-        and decision.get("analytical_status") == "OK"
-        and str(decision.get("hallucination_guard", "")).startswith("passed_evidence_gate")
-        and isinstance(raw_model_probability, (int, float))
-    )
+    ai_valid = _ai_valid(decision)
     model_probability = int(raw_model_probability) if ai_valid else None
     horizon = pattern.get("next_event_horizon")
     cal = calibrate_probability(model_probability, resolved, horizon=horizon) if ai_valid else {
