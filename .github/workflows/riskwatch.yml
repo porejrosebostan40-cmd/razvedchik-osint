@@ -118,7 +118,7 @@ jobs:
               if isinstance(out.get('missing_indicators'),list): out['missing_indicators']=out['missing_indicators'][:12]
               return out
           def compact_forecast(f):
-              keep=('forecast_id','scenario_id','created_ts','horizon','deadline_ts','target','predicted_stage','probability','raw_probability','issued_probability','structure_score','evidence_score','evidence_ids','evidence_fingerprint','resolved','outcome','resolved_ts','resolution_status','brier','issued_brier','analysis_provider','analytical_status','model_name','legacy_unverified')
+              keep=('forecast_id','scenario_id','created_ts','horizon','deadline_ts','target','predicted_stage','probability','raw_probability','issued_probability','structure_score','evidence_score','evidence_ids','evidence_fingerprint','resolved','outcome','resolved_ts','resolution_status','brier','issued_brier','analysis_provider','analytical_status','hallucination_guard','model_name','legacy_unverified')
               return {k:f[k] for k in keep if k in f}
           remote=json.loads(Path('riskwatch_state.json').read_text(encoding='utf-8'))
           local=json.loads(Path('/tmp/riskwatch_state.local.json').read_text(encoding='utf-8'))
