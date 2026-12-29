@@ -254,14 +254,18 @@ def _collect_region_batch(store, regions_batch):
                 region_failed = True
                 continue
 
-        if not region_failed and len(region_events) >= 0:
-            telemetry["regions_checked"].append(region)
-
         print(f"DEBUG region={region} queries={len(queries)} region_events={len(region_events)}", file=__import__("sys").stderr, flush=True)
         if region_events:
-            filtered = filter_events(region_events)
-            telemetry["after_ai_filter"] += len(filtered)
-            all_events.extend(filtered)
+            try:
+                filtered = filter_events(region_events)
+                telemetry["after_ai_filter"] += len(filtered)
+                all_events.extend(filtered)
+            except Exception:
+                telemetry["queries_failed"] += 1
+                region_failed = True
+
+        if not region_failed:
+            telemetry["regions_checked"].append(region)
 
     return all_events, telemetry
 
