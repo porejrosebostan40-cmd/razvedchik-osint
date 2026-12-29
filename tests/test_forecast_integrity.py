@@ -312,6 +312,40 @@ def test_store_enriches_existing_event_with_later_publication_date(tmp_path):
 
 
 
+
+def test_store_forecast_cap_and_calibration_use_same_persisted_slice(tmp_path):
+    store = Store(str(tmp_path / "state.json"))
+    for index in range(501):
+        store.save_forecast({
+            "forecast_id": f"forecast-{index}",
+            "created_ts": index,
+            "resolved": True,
+            "outcome": index % 2,
+            "raw_probability": 40,
+            "issued_probability": None,
+            "brier": 0.25,
+            "analysis_provider": "openai",
+            "analytical_status": "OK",
+            "hallucination_guard": "passed_evidence_gate_v2",
+            "legacy_unverified": False,
+            "scenario_id": "prisoner_mobilization",
+        })
+    persisted = Store(str(tmp_path / "state.json")).forecasts()
+    in_memory = store.forecasts()
+    assert len(persisted) == 500
+    assert len(in_memory) == 500
+    assert persisted[0]["forecast_id"] == "forecast-1"
+    assert calibration_summary(persisted) == calibration_summary(in_memory)
+
+
+def test_runner_has_single_forecast_resolver_source():
+    import inspect
+    import riskwatch.runner as runner
+    source = inspect.getsource(runner)
+    assert "def _resolve_forecasts" not in source
+    assert "resolve_forecasts(" in source
+
+
 def test_uncalibrated_model_probability_is_not_recorded_as_issued_probability():
     forecast = {"scenario_id": "prisoner_mobilization", "next_event_horizon": "7-30d",
                 "next_stage": "administrative_preparation", "structure_score": 20,
