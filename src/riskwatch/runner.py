@@ -218,6 +218,7 @@ def _collect_region_batch(store, regions_batch):
     all_events = []
     telemetry = {
         "regions_planned": len(regions_batch),
+        "regions_checked": [],
         "queries_generated": 0,
         "queries_executed": 0,
         "queries_failed": 0,
@@ -231,8 +232,12 @@ def _collect_region_batch(store, regions_batch):
     for region in regions_batch:
         queries = plan_queries(region)
         telemetry["queries_generated"] += len(queries)
+        if not queries:
+            telemetry["queries_failed"] += 1
+            continue
 
         region_events = []
+        region_failed = False
         for q in queries:
             try:
                 results = search(q)
@@ -246,7 +251,11 @@ def _collect_region_batch(store, regions_batch):
                 region_events.extend(results)
             except Exception:
                 telemetry["queries_failed"] += 1
+                region_failed = True
                 continue
+
+        if not region_failed and len(region_events) >= 0:
+            telemetry["regions_checked"].append(region)
 
         print(f"DEBUG region={region} queries={len(queries)} region_events={len(region_events)}", file=__import__("sys").stderr, flush=True)
         if region_events:
@@ -290,7 +299,6 @@ def run():
     next_cursor = 0 if wrapped else end
 
     events, telemetry = _collect_region_batch(store, regions_batch)
-    telemetry["regions_checked"] = list(regions_batch)
     telemetry["dated_events_found"] = sum(bool(_timestamp(e)) for e in events)
     if wrapped:
         store.set_meta("regional_cursor", 0)
@@ -300,8 +308,8 @@ def run():
 
     telemetry_snapshot = {
         "window_ts": datetime.now(timezone.utc).timestamp(),
-        "regions_checked": list(regions_batch),
-        "regions_checked_count": len(set(regions_batch)),
+        "regions_checked": list(dict.fromkeys(telemetry.get("regions_checked", []))),
+        "regions_checked_count": len(set(telemetry.get("regions_checked", []))),
         "queries_generated": int(telemetry.get("queries_generated", 0)),
         "queries_executed": int(telemetry.get("queries_executed", 0)),
         "queries_failed": int(telemetry.get("queries_failed", 0)),
