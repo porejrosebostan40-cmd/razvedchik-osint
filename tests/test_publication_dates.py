@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import base64
+from urllib.parse import quote
 
 import requests
 
@@ -95,12 +96,12 @@ def test_existing_published_date_is_normalized():
 
 def test_duckduckgo_redirect_is_unwrapped():
     target = "https://example.org/story?id=1"
-    wrapped = "https://duckduckgo.com/l/?uddg=" + requests.utils.quote(target, safe="")
+    wrapped = "https://duckduckgo.com/l/?uddg=" + quote(target, safe="")
     assert _clean(wrapped) == target
 
 
 def test_bing_ck_a_redirect_is_unwrapped():
     target = "https://example.org/story?id=1"
     token = "a1" + base64.b64encode(target.encode()).decode().rstrip("=")
-    wrapped = "https://www.bing.com/ck/a?u=" + requests.utils.quote(token, safe="")
+    wrapped = "https://www.bing.com/ck/a?u=" + quote(token, safe="")
     assert _clean(wrapped) == target
