@@ -7,7 +7,7 @@ from .semantics import safe_root_event, has_target, is_negative
 
 SCENARIO_ID = SETTINGS.scenario_id
 SCENARIO_QUESTION = SETTINGS.scenario_question
-SYSTEM=f'''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: {SCENARIO_QUESTION}\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''
+SYSTEM='''Ты аналитическое ядро RiskWatch. Не являйся источником фактов: работай только с переданными events и deterministic evidence_chain.\nГлавный вопрос неизменен: __SCENARIO_QUESTION__\nФОРМАТ ОТВЕТА — строго JSON: {"verdict":"yes|no|undetermined","probability":0,"confidence":0,"risk":0,"facts":[],"inferences":[],"missing_indicators":[],"next_event":"","horizon":"","forecast_basis":""}. Поле verdict обязательно. Не используй assessment.\nRules include the root scenario requirement: 7) Для YES нужен target-specific root signal либо согласованная цепочка, ведущая к root scenario. 8) Для NO нужна явная отрицательная evidence; отсутствие новости само по себе не является доказательством NO. 9) Верни только JSON.\n'''
 PRIMARY_DOMAINS=('kremlin.ru','government.ru','mil.ru','fsin.gov.ru','minjust.gov.ru','duma.gov.ru','council.gov.ru','publication.pravo.gov.ru','zakupki.gov.ru','gov.ru','epp.genproc.gov.ru')
 NEGATIVE_TERMS=('опроверг','не подтверд','отменен','отменён','отказ','не планируется','ложн','фейк','исключен','исключён')
 
@@ -394,8 +394,8 @@ def _web_search_output(response):
     return has_search, citations, "\n".join(texts)
 
 
-WEB_SEARCH_SYSTEM = f"""Ты аналитическое ядро RiskWatch.
-Корневой сценарий: {SCENARIO_QUESTION}
+WEB_SEARCH_SYSTEM = """Ты аналитическое ядро RiskWatch.
+Корневой сценарий: __SCENARIO_QUESTION__
 
 Проведи самостоятельное веб-исследование через web_search. Используй методологию ниже.
 Не считай обсуждение, общую новость или повтор публикации доказательством реализации.
