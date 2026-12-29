@@ -176,7 +176,7 @@ def forecast_record(forecast, probability, now=None, evidence_ids=None, calibrat
     ids = list(evidence_ids or [])
     fp = _target_fingerprint(forecast.get("_events", []), horizon) if forecast.get("_events") else hashlib.sha256((SCENARIO_ID + "|" + horizon + "|" + ",".join(sorted(ids))).encode()).hexdigest()[:16]
     raw = max(0, min(100, int(probability)))
-    issued = raw if calibrated_probability is None else max(0, min(100, float(calibrated_probability)))
+    issued = None if calibrated_probability is None else max(0, min(100, float(calibrated_probability)))
     return {"forecast_id": fp + "-" + str(int(now)), "scenario_id": SCENARIO_ID, "created_ts": now, "horizon": horizon, "deadline_ts": _deadline(now, horizon), "target": SCENARIO_ID, "predicted_stage": forecast.get("next_stage", "baseline"), "probability": raw, "raw_probability": raw, "issued_probability": issued, "structure_score": int(forecast.get("structure_score", 0)), "evidence_score": int(forecast.get("evidence_score", 0)), "evidence_ids": ids, "evidence_fingerprint": fp, "resolved": False, "outcome": None, "resolved_ts": None, "brier": None, "issued_brier": None}
 
 
@@ -234,7 +234,7 @@ def resolve_forecasts(records, events, telemetry_snapshots=None, now=None):
         rec.update({
             "resolved": True, "outcome": outcome, "resolved_ts": now, "resolution_status": status,
             "brier": _brier(rec.get("raw_probability", rec.get("probability", 0)), outcome) if outcome in (0, 1) else None,
-            "issued_brier": _brier(rec.get("issued_probability", rec.get("raw_probability", 0)), outcome) if outcome in (0, 1) else None,
+            "issued_brier": _brier(rec.get("issued_probability"), outcome) if outcome in (0, 1) and rec.get("issued_probability") is not None else None,
         })
         out.append(rec)
     return out
@@ -275,19 +275,29 @@ def calibration_summary(records):
     if not done:
         return {"resolved": 0, "brier": None, "issued_brier": None, "brier_skill_score": None, "issued_brier_skill_score": None, "calibration_status": "insufficient_history"}
     raw_brier = round(sum(float(r.get("brier", _brier(r.get("raw_probability", r.get("probability", 0)), r.get("outcome", 0)))) for r in done) / len(done), 6)
-    issued_brier = round(sum(float(r.get("issued_brier", _brier(r.get("issued_probability", r.get("raw_probability", 0)), r.get("outcome", 0)))) for r in done) / len(done), 6)
+    issued_done = [r for r in done if r.get("issued_probability") is not None]
+    issued_brier = (
+        round(sum(
+            float(r.get("issued_brier") if r.get("issued_brier") is not None
+                  else _brier(r.get("issued_probability"), r.get("outcome", 0)))
+            for r in issued_done
+        ) / len(issued_done), 6)
+        if issued_done else None
+    )
     base = sum(float(r.get("outcome", 0)) for r in done) / len(done)
     baseline = base * (1 - base)
+    issued_base = sum(float(r.get("outcome", 0)) for r in issued_done) / len(issued_done) if issued_done else 0
+    issued_baseline = issued_base * (1 - issued_base)
     raw_skill = round(1 - raw_brier / baseline, 6) if baseline else None
-    issued_skill = round(1 - issued_brier / baseline, 6) if baseline else None
+    issued_skill = round(1 - issued_brier / issued_baseline, 6) if issued_brier is not None and issued_baseline else None
     bins = defaultdict(list)
-    for r in done:
-        p = r.get("issued_probability", r.get("raw_probability", r.get("probability", 0)))
+    for r in issued_done:
+        p = r.get("issued_probability")
         bins[min(9, int(float(p)) // 10)].append(r.get("outcome", 0))
     cal = [{"range": f"{b*10}-{b*10+9}", "n": len(v), "empirical_rate": round(sum(v) / len(v) * 100, 1)} for b, v in sorted(bins.items())]
     n = len(done)
     status = "insufficient_history" if n < 30 else ("preliminary" if n < 100 else "measured")
-    return {"resolved": n, "base_rate": round(base * 100, 2), "brier": raw_brier, "issued_brier": issued_brier, "brier_skill_score": raw_skill, "issued_brier_skill_score": issued_skill, "calibration": cal, "calibration_status": status}
+    return {"resolved": n, "base_rate": round(base * 100, 2), "brier": raw_brier, "issued_brier": issued_brier, "issued_resolved": len(issued_done), "brier_skill_score": raw_skill, "issued_brier_skill_score": issued_skill, "calibration": cal, "calibration_status": status}
 
 
 def render_context(forecast, calibration=None):
