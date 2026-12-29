@@ -59,7 +59,8 @@ def main():
         migrated = json.loads(state_copy.read_text(encoding="utf-8"))
         cursor_before = int(migrated.get("regional_cursor", 0) or 0)
         forecasts_before = len(migrated.get("forecasts", []))
-        event_ids_before = set(migrated.get("events", {}))
+        events_before = migrated.get("events", {})
+        event_ids_before = set(events_before)
 
         run = _run([sys.executable, "-m", "riskwatch.cli"], env, root, args.timeout)
         stderr_path.write_text(run.stderr, encoding="utf-8")
@@ -76,7 +77,12 @@ def main():
         cursor_after = int(final_state.get("regional_cursor", 0) or 0)
         forecasts_after = len(final_state.get("forecasts", []))
         new_events = [event for key, event in final_state.get("events", {}).items() if key not in event_ids_before]
-        dated_new_events = [event for event in new_events if event.get("published_ts")]
+        dated_new_events = [
+            event for key, event in final_state.get("events", {}).items()
+            if event.get("published_ts") and (
+                key not in events_before or not events_before.get(key, {}).get("published_ts")
+            )
+        ]
         telemetry = final_state.get("telemetry", [])
         latest_telemetry = telemetry[-1] if telemetry else {}
         regions = latest_telemetry.get("regions_checked", [])
@@ -98,7 +104,7 @@ def main():
                 "forecasts_before": forecasts_before,
                 "forecasts_after": forecasts_after,
                 "new_events": len(new_events),
-                "new_events_with_published_ts": len(dated_new_events),
+                "new_events_or_enriched_with_published_ts": len(dated_new_events),
                 "publication_date_samples": [
                     {k: event.get(k) for k in ("title", "url", "published", "published_ts")}
                     for event in dated_new_events[:10]
