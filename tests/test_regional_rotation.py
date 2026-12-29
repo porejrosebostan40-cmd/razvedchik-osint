@@ -1,54 +1,46 @@
-import pytest
-from riskwatch.config import REGIONS, REGIONAL_TEMPLATES
+import tempfile
+from pathlib import Path
+
+from riskwatch.config import REGIONS
 from riskwatch.runner import BATCH_SIZE, _queries_from_cursor
 from riskwatch.store import Store
 
 
 def _regional(items):
-    return tuple(item for item in items if ': ' in item[0])
+    return [value for label, value in items if label.startswith("region: ")]
 
 
-@pytest.mark.skip(reason="Legacy cursor-based rotation replaced by AI-orchestrated 10-region batch; _queries_from_cursor kept for backward compat")
-def test_regional_rotation_covers_all_queries_in_27_runs_without_overlap():
-    total = len(REGIONS) * len(REGIONAL_TEMPLATES)
-    assert total == 801
+def test_regional_rotation_covers_89_regions_in_18_runs():
+    assert len(REGIONS) == 89
+    assert BATCH_SIZE == 5
     cursor = 0
     batches = []
-    for _ in range(27):
-        items, next_cursor, wrapped = _queries_from_cursor(cursor)
+    wraps = []
+    for _ in range(18):
+        items, cursor, wrapped = _queries_from_cursor(cursor)
         batches.append(_regional(items))
-        cursor = next_cursor
-
-    flattened = [item for batch in batches for item in batch]
-    assert len(set(flattened)) == total
-    assert all(set(batches[i]).isdisjoint(batches[i + 1]) for i in range(26))
+        wraps.append(wrapped)
+    flattened = [region for batch in batches for region in batch]
+    assert len(flattened) == 89
+    assert len(set(flattened)) == 89
+    assert all(set(batches[i]).isdisjoint(batches[i + 1]) for i in range(17))
+    assert [len(x) for x in batches] == [5] * 17 + [4]
+    assert wraps == [False] * 17 + [True]
     assert cursor == 0
-    assert len(batches[-1]) == total % BATCH_SIZE
 
 
-@pytest.mark.skip(reason="Legacy cursor-based rotation replaced by AI-orchestrated 10-region batch; _queries_from_cursor kept for backward compat")
-def test_regional_rotation_wraps_only_on_final_partial_batch():
-    total = len(REGIONS) * len(REGIONAL_TEMPLATES)
-    cursor = 0
-    wrapped = []
-    for _ in range(27):
-        items, next_cursor, did_wrap = _queries_from_cursor(cursor)
-        wrapped.append(did_wrap)
-        cursor = next_cursor
-    assert wrapped[:-1] == [False] * 26
-    assert wrapped[-1] is True
-    assert total % BATCH_SIZE == 21
-
-
-def test_store_persists_cursor_and_cycle():
-    import tempfile
-    from pathlib import Path
-
-    with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / "state.json"
+def test_store_persists_cursor_cycle_and_telemetry():
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "state.json"
         store = Store(str(path))
-        store.set_meta("regional_cursor", 780)
+        store.set_meta("regional_cursor", 85)
         store.set_meta("regional_cycle", 3)
+        store.record_telemetry({
+            "window_ts": 100, "regions_checked": ["Адыгея"],
+            "regions_checked_count": 1, "queries_executed": 4,
+            "queries_failed": 0, "dated_events_found": 1,
+        })
         restored = Store(str(path))
-        assert restored.get_meta("regional_cursor") == 780
+        assert restored.get_meta("regional_cursor") == 85
         assert restored.get_meta("regional_cycle") == 3
+        assert restored.telemetry()[0]["regions_checked"] == ["Адыгея"]
