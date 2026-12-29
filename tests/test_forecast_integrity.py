@@ -242,3 +242,17 @@ def test_migration_cli_apply_creates_backup_and_preserves_history(tmp_path):
     assert migrated["forecasts"][0]["forecast_id"] == "old"
     assert migrated["forecasts"][0]["legacy_unverified"] is True
     assert migrated["migration_log"][0]["old_regional_cursor"] == 750
+
+
+
+def test_store_enriches_existing_event_with_later_publication_date(tmp_path):
+    store = Store(str(tmp_path / "events.json"))
+    base = {"url": "https://example.org/story", "title": "Событие", "snippet": "кратко"}
+    assert store.add_events([base]) == 1
+    assert _timestamp(store.recent()[0]) == 0
+    enriched = {**base, "published_ts": 150, "source": "publisher"}
+    assert store.add_events([enriched]) == 0
+    event = store.recent()[0]
+    assert event["published_ts"] == 150
+    assert event["discovered_ts"] > 0
+    assert _timestamp(event) == 150
