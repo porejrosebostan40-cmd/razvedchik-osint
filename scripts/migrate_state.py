@@ -34,10 +34,17 @@ def migrate(data):
         data["regional_cursor"] = 0
     data.setdefault("regional_cycle", 0)
     data.setdefault("telemetry", [])
+    new_cursor = int(data.get("regional_cursor", 0) or 0)
+    if old_cursor != new_cursor:
+        data.setdefault("migration_log", []).append({
+            "migration": "riskwatch_integrity_p0",
+            "old_regional_cursor": old_cursor,
+            "new_regional_cursor": new_cursor,
+        })
     return {
         "forecasts_marked_unverified": marked,
         "old_regional_cursor": old_cursor,
-        "new_regional_cursor": int(data.get("regional_cursor", 0) or 0),
+        "new_regional_cursor": new_cursor,
     }
 
 
