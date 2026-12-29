@@ -267,4 +267,23 @@ ai_valid = (
 
 ---
 
-**Итоговый статус:** аудит и согласованное ТЗ сохранены в репозитории. Код RiskWatch, state и `main` не изменялись. Следующий этап — отдельная реализация исправлений по этому документу.
+## 11. Статус реализации (29.12.2026)
+
+Реализация внесена в ветку `fix/riskwatch-integrity-p0` отдельными коммитами поверх сохранённого audit/spec baseline.
+
+Изменённые файлы:
+- `.github/workflows/riskwatch.yml`: workflow работает с текущей веткой, не делает reset/push в main; сохраняет telemetry и provenance; локальный cursor/cycle имеет приоритет при единственном writer; лимит forecast history — 500; concurrency сериализован.
+- `src/riskwatch/config.py`: параметры сценария, даты, batch size и лимита истории вынесены в Settings/env.
+- `src/riskwatch/ai.py`: вопрос сценария централизован; фактический провайдер и model_name сохраняются, FreeLLMAPI не маркируется как OpenAI.
+- `src/riskwatch/methodology.py`: scenario_id берётся из Settings.
+- `src/riskwatch/store.py`: discovered_ts и telemetry snapshots; лимит forecasts берётся из Settings.
+- `src/riskwatch/forecast.py`: публикационная дата больше не берётся из ts; реализован строгий negative Coverage Gate; unresolved outcome исключён из калибровки; калибровка требует подтверждённого OpenAI provenance.
+- `src/riskwatch/runner.py`: AI validity gate, запрет forecast при невалидном AI, региональный batch=5, 89 регионов/18 запусков, сценарный expiry, единый resolver, Telegram response/retry/result persistence.
+- `scripts/migrate_state.py`: opt-in dry-run migration, резервная копия перед записью, legacy_unverified, сброс устаревшего cursor с записью в migration_log.
+- `tests/test_regional_rotation.py` и `tests/test_forecast_integrity.py`: обновлённая ротация и проверки временных меток, coverage, provenance, migration и Telegram.
+
+**Не выполнено автоматически:** миграция реального `riskwatch_state.json` не запускалась; рабочее состояние не изменялось. Перед применением миграции нужно выполнить dry-run на копии и отдельно проверить резервную копию.
+
+**Проверка CI:** GitHub Actions workflow `RiskWatch tests` запущен для последнего commit; на момент обновления документа он находится в очереди. Успешное прохождение pytest пока не подтверждено.
+
+**Ограничения:** ветка `main` не изменялась; PR не создавался и merge не выполнялся.
