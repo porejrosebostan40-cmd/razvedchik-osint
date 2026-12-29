@@ -301,7 +301,7 @@ def run():
     next_cursor = 0 if wrapped else end
 
     events, telemetry = _collect_region_batch(store, regions_batch)
-    telemetry["dated_events_found"] = sum(bool(_timestamp(e)) for e in events)
+    telemetry["dated_events_found"] = sum(bool(_timestamp(e)) and _has_target(e) for e in events)
     if wrapped:
         store.set_meta("regional_cursor", 0)
         store.set_meta("regional_cycle", cycle + 1)
