@@ -140,7 +140,13 @@ def test_ai_validity_gate_rejects_fallback_and_free_provider():
 
 
 def test_migration_marks_unknown_legacy_and_resets_stuck_cursor():
-    from scripts.migrate_state import migrate
+    import importlib.util
+    from pathlib import Path
+    migration_path = Path(__file__).resolve().parents[1] / "scripts" / "migrate_state.py"
+    spec = importlib.util.spec_from_file_location("riskwatch_state_migration", migration_path)
+    migration_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration_module)
+    migrate = migration_module.migrate
     state = {
         "forecasts": [
             {"forecast_id": "old-1", "raw_probability": 0, "created_ts": 123},
