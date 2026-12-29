@@ -377,6 +377,33 @@ def test_runner_has_single_forecast_resolver_source():
 
 
 
+
+def test_throttled_decision_does_not_reuse_stale_probability_or_provenance():
+    from riskwatch.runner import _throttled_decision
+    class PreviousStore:
+        def last_decision(self):
+            return {
+                "analysis_provider": "openai",
+                "analytical_status": "OK",
+                "hallucination_guard": "passed_evidence_gate_v2",
+                "probability": 67,
+                "model_probability": 72,
+                "risk": 67,
+                "model_risk": 72,
+                "confidence": 90,
+                "scenario_answer": "YES",
+            }
+    decision = _throttled_decision(PreviousStore())
+    assert decision["analysis_provider"] == "not_called"
+    assert decision["analytical_status"] == "NOT_ATTEMPTED"
+    assert decision["probability"] is None
+    assert decision["model_probability"] is None
+    assert decision["risk"] is None
+    assert decision["model_risk"] is None
+    assert decision["confidence"] == 0
+    assert decision["scenario_answer"] == "UNKNOWN"
+    assert _ai_valid(decision) is False
+
 def test_migration_real_repository_state_on_temp_copy(tmp_path):
     import hashlib
     import os
