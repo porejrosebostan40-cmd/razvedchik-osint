@@ -32,8 +32,8 @@ def test_negative_outcome_requires_full_unique_region_coverage_and_dated_event()
     for index in range(0, len(REGIONS), 5):
         batch = REGIONS[index:index + 5]
         snapshots.append({"window_ts": 110 + index, "regions_checked": batch,
-                          "regions_checked_count": len(batch), "queries_executed": 4,
-                          "queries_failed": 0, "dated_events_found": 1})
+                          "regions_checked_count": len(batch), "queries_generated": 4,
+                          "queries_executed": 4, "queries_failed": 0, "dated_events_found": 1})
     event = {"title": "В исправительной колонии прошёл культурный конкурс",
              "url": "https://example.org/news", "published_ts": 150}
     result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
@@ -43,7 +43,7 @@ def test_negative_outcome_requires_full_unique_region_coverage_and_dated_event()
 
 def test_repeated_single_region_does_not_satisfy_coverage():
     snapshots = [{"window_ts": 120 + i, "regions_checked": ["Адыгея"],
-                  "regions_checked_count": 1, "queries_executed": 5,
+                  "regions_checked_count": 1, "queries_generated": 5, "queries_executed": 5,
                   "queries_failed": 0, "dated_events_found": 1} for i in range(30)]
     event = {"title": "Колония провела спортивный праздник",
              "url": "https://example.org/a", "published_ts": 150}
@@ -54,8 +54,21 @@ def test_repeated_single_region_does_not_satisfy_coverage():
 
 def test_failed_queries_prevent_negative_resolution():
     snapshots = [{"window_ts": 150, "regions_checked": list(REGIONS),
-                  "regions_checked_count": len(REGIONS), "queries_executed": 20,
-                  "queries_failed": 1, "dated_events_found": 1}]
+                  "regions_checked_count": len(REGIONS), "queries_generated": 20,
+                  "queries_executed": 19, "queries_failed": 1, "dated_events_found": 1}]
+    event = {"title": "Колония провела мероприятие",
+             "url": "https://example.org/a", "published_ts": 150}
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] is None
+
+
+
+def test_planned_but_unexecuted_queries_prevent_negative_resolution():
+    snapshots = [{
+        "window_ts": 150, "regions_checked": list(REGIONS),
+        "regions_checked_count": len(REGIONS), "queries_generated": 25,
+        "queries_executed": 24, "queries_failed": 0, "dated_events_found": 1,
+    }]
     event = {"title": "Колония провела мероприятие",
              "url": "https://example.org/a", "published_ts": 150}
     result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
@@ -68,6 +81,15 @@ def test_free_llm_provider_is_not_mislabeled_as_openai():
     assert validated["analysis_provider"] == "freellmapi"
     assert validated["model_name"] == "local-model"
     assert validated["hallucination_guard"].startswith("passed_evidence_gate")
+
+
+
+def test_rejected_free_llm_response_keeps_actual_provider():
+    rejected = _validate({"verdict": "yes", "facts": [], "inferences": []},
+                         [], provider="freellmapi", model="remote-model")
+    assert rejected["analysis_provider"] == "freellmapi"
+    assert rejected["model_name"] == "remote-model"
+    assert rejected["hallucination_guard"] == "fallback_no_claim_without_evidence"
 
 
 def test_calibration_excludes_legacy_and_non_openai_records():
@@ -196,7 +218,7 @@ def test_publication_outside_forecast_window_does_not_resolve_positive():
 def test_zero_executed_queries_do_not_satisfy_negative_coverage():
     snapshots = [{
         "window_ts": 150, "regions_checked": list(REGIONS),
-        "regions_checked_count": len(REGIONS), "queries_executed": 0,
+        "regions_checked_count": len(REGIONS), "queries_generated": 20, "queries_executed": 0,
         "queries_failed": 0, "dated_events_found": 1,
     }]
     event = {
