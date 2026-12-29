@@ -508,7 +508,7 @@ def test_migration_real_repository_state_on_temp_copy(tmp_path):
     target = tmp_path / "riskwatch_state_test.json"
     target.write_bytes(original_bytes)
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    env.pop("PYTHONPATH", None)
     script = root / "scripts" / "migrate_state.py"
     dry_run = subprocess.run(
         [sys.executable, str(script), "--state", str(target)],
