@@ -41,6 +41,18 @@ def test_negative_outcome_requires_full_unique_region_coverage_and_dated_event()
     assert result["resolution_status"] == "resolved_observed_no_root_event"
 
 
+
+def test_coverage_rejects_fake_region_names_even_when_count_is_89():
+    from riskwatch.forecast import _coverage_is_sufficient
+    fake_regions = [f"fake-{i}" for i in range(len(REGIONS))]
+    snapshots = [{
+        "window_ts": 150, "regions_checked": fake_regions,
+        "queries_generated": 20, "queries_executed": 20,
+        "queries_failed": 0, "dated_events_found": 1,
+    }]
+    assert _coverage_is_sufficient(snapshots, 100, 200) is False
+
+
 def test_repeated_single_region_does_not_satisfy_coverage():
     snapshots = [{"window_ts": 120 + i, "regions_checked": ["Адыгея"],
                   "regions_checked_count": 1, "queries_generated": 5, "queries_executed": 5,
@@ -106,6 +118,23 @@ def test_calibration_excludes_legacy_and_non_openai_records():
 def test_scenario_expires_after_end_of_valid_utc_day():
     assert _scenario_expired(datetime(2027, 6, 30, 23, 59, tzinfo=timezone.utc)) is False
     assert _scenario_expired(datetime(2027, 7, 1, 0, 0, tzinfo=timezone.utc)) is True
+
+
+
+def test_expired_scenario_run_does_not_save_forecast(monkeypatch):
+    import riskwatch.runner as runner
+    class FakeStore:
+        def __init__(self):
+            self.saved_forecasts = []
+        def save_forecast(self, forecast):
+            self.saved_forecasts.append(forecast)
+    store = FakeStore()
+    monkeypatch.setattr(runner, "Store", lambda: store)
+    monkeypatch.setattr(runner, "_scenario_expired", lambda: True)
+    result = runner.run()
+    assert result["analytical_status"] == "SCENARIO_EXPIRED"
+    assert result["probability"] is None
+    assert store.saved_forecasts == []
 
 
 def test_telegram_requires_json_ok_true(monkeypatch):
