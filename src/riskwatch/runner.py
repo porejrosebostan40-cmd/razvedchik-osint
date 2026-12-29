@@ -400,7 +400,7 @@ def run():
         })
         store.save_forecast(forecast)
     decision["calibration"] = calibration_summary(store.forecasts())
-    store.save_decision(decision)
+    decision["telegram_delivery"] = {"sent": False, "status_code": None, "error": "not_attempted"}
 
     p = float(decision.get("probability")) if decision.get("probability") is not None else None
     c = int(decision.get("confidence", 0))
@@ -415,4 +415,5 @@ def run():
             "; ".join(decision.get("signals", [])[:6]), "; ".join(decision.get("missing_indicators", [])[:6])
         ))
         decision["telegram_delivery"] = delivery
+    store.save_decision(decision)
     return decision
