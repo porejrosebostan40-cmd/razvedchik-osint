@@ -178,7 +178,7 @@ PLANNER_SYSTEM = """Ты планировщик поисковых запрос�
 6. Если регион — город федерального значения (Москва, СПб), используй название города.
 7. Если регион — республика/край/область, используй короткое название (без "республика", "край", "область").
 
-Ответ — строго JSON: {"queries": ["запрос1", "запрос2", ...]}"""
+Ответ — строго JSON: {"queries": ["запрос1", "запрос2", ...]}""".replace("prisoner_mobilization", SCENARIO_ID)
 
 FILTER_SYSTEM = """Ты фильтр результатов поиска для сценария prisoner_mobilization.
 Твоя задача: из списка результатов поиска (title + snippet + url) выбрать релевантные
@@ -196,7 +196,7 @@ FILTER_SYSTEM = """Ты фильтр результатов поиска для 
 - Зарубежные новости
 - Дубликаты одной новости
 
-Ответ — строго JSON: {"relevant": [true/false для каждого результата], "reasons": ["краткая причина для каждого"]}"""
+Ответ — строго JSON: {"relevant": [true/false для каждого результата], "reasons": ["краткая причина для каждого"]}""".replace("prisoner_mobilization", SCENARIO_ID)
 
 
 def _call_openai(system: str, user: str, max_tokens: int = 500) -> dict:
@@ -228,7 +228,7 @@ def _call_openai(system: str, user: str, max_tokens: int = 500) -> dict:
     response = r.json()
     return _extract_json(_response_text(response))
 
-def plan_queries(region: str, scenario: str = "prisoner_mobilization") -> list:
+def plan_queries(region: str, scenario: str = SCENARIO_ID) -> list:
     """AI-планировщик: генерирует 4-6 коротких запросов для региона."""
     user = f"Регион: {region}\nСценарий: {scenario}\nСгенерируй 4-6 коротких поисковых запросов."
     try:
@@ -254,7 +254,7 @@ def _fallback_queries(region: str) -> list:
     ]
 
 
-def filter_events(events: list, scenario: str = "prisoner_mobilization") -> list:
+def filter_events(events: list, scenario: str = SCENARIO_ID) -> list:
     """AI-фильтр: отбирает релевантные события из сырой выдачи."""
     import sys
 
