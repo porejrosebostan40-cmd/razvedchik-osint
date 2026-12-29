@@ -3,8 +3,9 @@ import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
+from .config import SETTINGS
 
-SCENARIO_ID = "prisoner_mobilization"
+SCENARIO_ID = SETTINGS.scenario_id
 STAGES = {
     0: ("baseline", ()),
     1: ("legal_or_policy_signal", ("закон", "указ", "постановлен", "приказ", "норматив", "поправк", "правил", "порядок", "изменен", "изменён")),
@@ -96,7 +97,7 @@ def _stage(e, context=None):
 
 
 def _timestamp(e):
-    for key in ("published_ts", "published", "date", "ts"):
+    for key in ("published_ts", "published", "date"):
         value = e.get(key)
         if isinstance(value, (int, float)):
             return float(value)
@@ -193,20 +194,41 @@ def _root_outcome(events, start_ts=None, end_ts=None):
     return False
 
 
-def resolve_forecasts(records, events, now=None):
+def _published_events_in_window(events, start_ts, end_ts):
+    return [e for e in events if (ts := _timestamp(e)) and start_ts <= ts <= end_ts]
+
+
+def _coverage_is_sufficient(snapshots, start_ts, end_ts, expected_regions=89):
+    relevant = [s for s in snapshots if start_ts <= float(s.get("window_ts", 0) or 0) <= end_ts]
+    checked = {str(r).strip() for s in relevant for r in s.get("regions_checked", []) if str(r).strip()}
+    queries_executed = sum(int(s.get("queries_executed", 0) or 0) for s in relevant)
+    queries_failed = sum(int(s.get("queries_failed", 0) or 0) for s in relevant)
+    return bool(relevant) and len(checked) >= expected_regions and queries_executed > 0 and queries_failed == 0
+
+
+def resolve_forecasts(records, events, telemetry_snapshots=None, now=None):
     now = float(now if now is not None else datetime.now(timezone.utc).timestamp())
+    telemetry_snapshots = list(telemetry_snapshots or [])
     out = []
-    for rec in records:
+    for original in records:
+        rec = dict(original)
         if rec.get("resolved") or now < float(rec.get("deadline_ts", 0)):
             out.append(rec)
             continue
         start = float(rec.get("created_ts", 0))
         deadline = float(rec.get("deadline_ts", now))
-        outcome = 1 if _root_outcome(events, start_ts=start, end_ts=deadline) else 0
-        rec = dict(rec)
-        raw = rec.get("raw_probability", rec.get("probability", 0))
-        issued = rec.get("issued_probability", raw)
-        rec.update({"resolved": True, "outcome": outcome, "resolved_ts": now, "brier": _brier(raw, outcome), "issued_brier": _brier(issued, outcome)})
+        window_events = _published_events_in_window(events, start, deadline)
+        if _root_outcome(window_events, start_ts=start, end_ts=deadline):
+            outcome, status = 1, "resolved_root_event"
+        elif _coverage_is_sufficient(telemetry_snapshots, start, deadline) and window_events and not any(_root_event(e) for e in window_events):
+            outcome, status = 0, "resolved_observed_no_root_event"
+        else:
+            outcome, status = None, "unresolved_insufficient_coverage"
+        rec.update({
+            "resolved": True, "outcome": outcome, "resolved_ts": now, "resolution_status": status,
+            "brier": _brier(rec.get("raw_probability", rec.get("probability", 0)), outcome) if outcome in (0, 1) else None,
+            "issued_brier": _brier(rec.get("issued_probability", rec.get("raw_probability", 0)), outcome) if outcome in (0, 1) else None,
+        })
         out.append(rec)
     return out
 
@@ -216,7 +238,11 @@ def _brier(probability, outcome):
 
 
 def _resolved(records):
-    return [r for r in records if r.get("resolved") and r.get("outcome") is not None and r.get("scenario_id", SCENARIO_ID) == SCENARIO_ID]
+    return [r for r in records if r.get("resolved") and r.get("outcome") in (0, 1)
+            and r.get("scenario_id", SCENARIO_ID) == SCENARIO_ID
+            and r.get("analysis_provider") == "openai"
+            and r.get("analytical_status") == "OK"
+            and not r.get("legacy_unverified")]
 
 
 def calibrate_probability(raw_probability, records, horizon=None):
