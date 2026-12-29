@@ -7,7 +7,7 @@ from .config import SETTINGS, REGIONS, SOURCE_TEMPLATES, REGIONAL_TEMPLATES, COR
 from .search import search
 from .store import Store
 from .ai import analyze
-from .forecast import build_forecast, forecast_record, calibration_summary, calibrate_probability, render_context, _stage, _timestamp, _has_target, resolve_forecasts
+from .forecast import build_forecast, forecast_record, calibration_summary, calibrate_probability, render_context, _stage, _timestamp, _has_target, _root_outcome, resolve_forecasts
 from .evidence import build_evidence_graph, compact_chain
 from .semantics import safe_root_event
 
@@ -298,7 +298,7 @@ def run():
     else:
         store.set_meta("regional_cursor", next_cursor)
 
-    store.record_telemetry({
+    telemetry_snapshot = {
         "window_ts": datetime.now(timezone.utc).timestamp(),
         "regions_checked": list(regions_batch),
         "regions_checked_count": len(set(regions_batch)),
@@ -306,7 +306,9 @@ def run():
         "queries_failed": int(telemetry.get("queries_failed", 0)),
         "dated_events_found": int(telemetry.get("dated_events_found", 0)),
         "regional_cycle": int(store.get_meta("regional_cycle", cycle) or 0),
-    })
+    }
+    if hasattr(store, "record_telemetry"):
+        store.record_telemetry(telemetry_snapshot)
 
     previous_total = len(store.recent(3000))
 
@@ -332,7 +334,7 @@ def run():
     telemetry["events_added"] = new_events
 
     all_events = store.recent(3000)
-    resolved = resolve_forecasts(store.forecasts(), all_events, store.telemetry())
+    resolved = resolve_forecasts(store.forecasts(), all_events, store.telemetry() if hasattr(store, 'telemetry') else [])
     if resolved != store.forecasts():
         store.replace_forecasts(resolved)
 
