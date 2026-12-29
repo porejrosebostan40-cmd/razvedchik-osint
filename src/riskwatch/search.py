@@ -156,10 +156,11 @@ def search(query, limit=None):
     limit=limit or SETTINGS.max_results_per_query
     targets=_site_targets(query)
     endpoints=[("DuckDuckGo","https://html.duckduckgo.com/html/?q="+quote_plus(query)),("Bing","https://www.bing.com/search?q="+quote_plus(query))]
-    aggregate={"raw_results":0,"after_search_url_filter":0,"after_site_filter":0,"after_dedup":0}
+    aggregate={"raw_results":0,"after_search_url_filter":0,"after_site_filter":0,"after_dedup":0,"request_successes":0,"request_failures":0}
     for source,url in endpoints:
         try:
             r=requests.get(url,headers=HEADERS,timeout=SETTINGS.request_timeout); r.raise_for_status()
+            aggregate["request_successes"] += 1
             _write_raw_debug(source,query,r.text)
             soup=BeautifulSoup(r.text,"html.parser")
             out=_extract_results(soup,source,targets,limit)
@@ -175,6 +176,7 @@ def search(query, limit=None):
                 out.telemetry=aggregate
                 return out
         except requests.RequestException as e:
+            aggregate["request_failures"] += 1
             print(
                 f"DEBUG search source={source} REQUEST_EXCEPTION={type(e).__name__}: {str(e).replace(chr(10),' ')[:300]}",
                 file=__import__("sys").stderr,
