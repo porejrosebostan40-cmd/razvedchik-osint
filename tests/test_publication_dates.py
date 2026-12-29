@@ -105,3 +105,45 @@ def test_bing_ck_a_redirect_is_unwrapped():
     token = "a1" + base64.b64encode(target.encode()).decode().rstrip("=")
     wrapped = "https://www.bing.com/ck/a?u=" + quote(token, safe="")
     assert _clean(wrapped) == target
+
+
+def test_search_counts_total_network_failure_as_failed_query(monkeypatch):
+    from riskwatch.search import search
+    calls = []
+    def fail(*args, **kwargs):
+        calls.append(1)
+        raise requests.Timeout("offline")
+    monkeypatch.setattr("riskwatch.search.requests.get", fail)
+    result = search("ФСИН осужденные", limit=1)
+    assert len(calls) == 2
+    assert result.telemetry["request_successes"] == 0
+    assert result.telemetry["request_failures"] == 2
+
+
+def test_search_counts_successful_empty_responses_as_executed(monkeypatch):
+    from riskwatch.search import search
+    class Response:
+        text = "<html><body>no results</body></html>"
+        def raise_for_status(self): pass
+    monkeypatch.setattr("riskwatch.search.requests.get", lambda *a, **k: Response())
+    result = search("ФСИН осужденные", limit=1)
+    assert result.telemetry["request_successes"] == 2
+    assert result.telemetry["request_failures"] == 0
+
+
+def test_region_is_not_marked_checked_when_all_search_engines_fail(monkeypatch):
+    import riskwatch.runner as runner
+    from riskwatch.search import SearchResult
+    import riskwatch.ai as ai
+    monkeypatch.setattr(ai, "plan_queries", lambda region: ["ФСИН регион"])
+    monkeypatch.setattr(ai, "filter_events", lambda events: events)
+    monkeypatch.setattr(
+        runner, "search",
+        lambda query: SearchResult([], {"request_successes": 0, "request_failures": 2}),
+    )
+    events, telemetry = runner._collect_region_batch(None, ["Тестовый регион"])
+    assert events == []
+    assert telemetry["queries_executed"] == 0
+    assert telemetry["queries_failed"] == 1
+    assert telemetry["network_requests_failed"] == 2
+    assert telemetry["regions_checked"] == []
