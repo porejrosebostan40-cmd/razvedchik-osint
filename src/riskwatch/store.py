@@ -78,7 +78,11 @@ class Store:
         self._save()
 
     def forecasts(self):
-        self.data["forecasts"] = self.data["forecasts"][-MAX_FORECASTS:]
+        original = self.data["forecasts"]
+        trimmed = original[-MAX_FORECASTS:]
+        if len(trimmed) != len(original):
+            self.data["forecasts"] = trimmed
+            self._save()
         return self.data["forecasts"]
 
     def telemetry(self):
