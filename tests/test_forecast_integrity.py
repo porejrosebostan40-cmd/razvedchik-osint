@@ -172,6 +172,36 @@ def test_telegram_retries_server_errors_then_succeeds(monkeypatch):
     assert len(calls) == 2
 
 
+
+def test_telegram_retries_rate_limit_and_stops_after_three_network_failures(monkeypatch):
+    from requests import Timeout
+    calls = []
+    class Response:
+        def __init__(self, status, payload):
+            self.status_code, self.payload = status, payload
+        def json(self):
+            return self.payload
+    responses = [Response(429, {"ok": False}), Response(200, {"ok": True})]
+    def rate_limited(*args, **kwargs):
+        calls.append("rate")
+        return responses.pop(0)
+    monkeypatch.setattr("riskwatch.runner.requests.post", rate_limited)
+    monkeypatch.setattr("riskwatch.runner.SETTINGS",
+                        SimpleNamespace(telegram_token="token", telegram_chat_id="chat"))
+    result = telegram("test")
+    assert result["sent"] is True and calls == ["rate", "rate"]
+
+    calls.clear()
+    def timeout(*args, **kwargs):
+        calls.append("timeout")
+        raise Timeout("network timeout")
+    monkeypatch.setattr("riskwatch.runner.requests.post", timeout)
+    result = telegram("test")
+    assert result["sent"] is False
+    assert len(calls) == 3
+    assert "Timeout" in result["error"]
+
+
 def test_scenario_and_limits_defaults():
     from riskwatch.config import SETTINGS
     assert SETTINGS.scenario_id == "prisoner_mobilization"
