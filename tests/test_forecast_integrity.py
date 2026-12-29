@@ -376,6 +376,57 @@ def test_runner_has_single_forecast_resolver_source():
     assert "resolve_forecasts(" in source
 
 
+
+def test_migration_real_repository_state_on_temp_copy(tmp_path):
+    import hashlib
+    import os
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    source = root / "riskwatch_state.json"
+    assert source.exists(), "tracked RiskWatch state is required for this acceptance test"
+    original_bytes = source.read_bytes()
+    original_hash = hashlib.sha256(original_bytes).hexdigest()
+    original = json.loads(original_bytes)
+    assert len(original["events"]) == 500
+    assert len(original["forecasts"]) == 200
+    assert all(record.get("raw_probability") == 0 for record in original["forecasts"])
+    assert int(original.get("regional_cursor", 0)) == 750
+    assert int(original.get("regional_cycle", 0)) == 0
+
+    target = tmp_path / "riskwatch_state_test.json"
+    target.write_bytes(original_bytes)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    script = root / "scripts" / "migrate_state.py"
+    subprocess.run(
+        [sys.executable, str(script), "--state", str(target), "--apply"],
+        check=True, capture_output=True, text=True, env=env,
+    )
+
+    backup = target.with_suffix(target.suffix + ".bak")
+    assert backup.exists()
+    backup_bytes = backup.read_bytes()
+    assert len(backup_bytes) == len(original_bytes)
+    assert hashlib.sha256(backup_bytes).hexdigest() == original_hash
+    migrated = json.loads(target.read_text(encoding="utf-8"))
+    assert migrated["regional_cursor"] == 0
+    assert migrated["regional_cycle"] == 0
+    assert len(migrated["forecasts"]) == 200
+    assert all(record.get("legacy_unverified") is True for record in migrated["forecasts"])
+    assert all(record.get("analysis_provider") == "unknown_legacy" for record in migrated["forecasts"])
+    assert [record.get("raw_probability") for record in migrated["forecasts"]] == [
+        record.get("raw_probability") for record in original["forecasts"]
+    ]
+    assert len(migrated["events"]) == 500
+    assert {key: event.get("ts") for key, event in migrated["events"].items()} == {
+        key: event.get("ts") for key, event in original["events"].items()
+    }
+    summary = calibration_summary(migrated["forecasts"])
+    assert summary["resolved"] == 0
+    assert summary["calibration_status"] == "insufficient_history"
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_hash
+    assert len(source.read_bytes()) == len(original_bytes)
+
 def test_uncalibrated_model_probability_is_not_recorded_as_issued_probability():
     forecast = {"scenario_id": "prisoner_mobilization", "next_event_horizon": "7-30d",
                 "next_stage": "administrative_preparation", "structure_score": 20,
