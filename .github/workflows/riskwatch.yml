@@ -79,6 +79,8 @@ jobs:
         run: python -m riskwatch.cli > riskwatch_latest.json
       - name: Persist state safely
         shell: bash
+        env:
+          RISKWATCH_MAX_FORECASTS: '500'
         run: |
           set -euo pipefail
           cp riskwatch_state.json /tmp/riskwatch_state.local.json
@@ -90,9 +92,11 @@ jobs:
             git reset --hard "origin/$GITHUB_REF_NAME"
             python - <<'PY'
           import json
+          import os
           from pathlib import Path
           from urllib.parse import urlparse
           SEARCH_ENGINES=('duckduckgo.com','bing.com','google.com','yandex.ru','yandex.com')
+          MAX_FORECASTS=max(1,int(os.getenv('RISKWATCH_MAX_FORECASTS','500')))
           def valid_event(e):
               try:
                   d=urlparse(str(e.get('url',''))).netloc.lower().split(':')[0].removeprefix('www.')
@@ -134,7 +138,7 @@ jobs:
           forecasts={}
           for item in remote.get('forecasts',[])+local.get('forecasts',[]):
               forecasts[item.get('forecast_id',str(len(forecasts)))]=item
-          forecasts=sorted(forecasts.values(),key=lambda x:x.get('created_ts',0))[-500:]
+          forecasts=sorted(forecasts.values(),key=lambda x:x.get('created_ts',0))[-MAX_FORECASTS:]
           forecasts=[compact_forecast(x) for x in forecasts]
           telemetry={str(x.get('window_ts')):x for x in remote.get('telemetry',[])+local.get('telemetry',[]) if isinstance(x,dict)}
           telemetry=sorted(telemetry.values(),key=lambda x:x.get('window_ts',0))[-2000:]
