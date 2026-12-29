@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from riskwatch.ai import _validate
 from riskwatch.config import REGIONS
 from riskwatch.forecast import _resolved, _timestamp, resolve_forecasts
-from riskwatch.runner import _scenario_expired, telegram
+from riskwatch.runner import _ai_valid, _scenario_expired, telegram
 
 
 def _record():
@@ -122,3 +122,39 @@ def test_scenario_and_limits_defaults():
     assert SETTINGS.scenario_valid_until == "2027-06-30"
     assert SETTINGS.regional_batch_size == 5
     assert SETTINGS.max_forecasts == 500
+
+
+
+def test_ai_validity_gate_rejects_fallback_and_free_provider():
+    base = {
+        "analysis_provider": "openai",
+        "analytical_status": "OK",
+        "hallucination_guard": "passed_evidence_gate_v2",
+        "probability": 42,
+    }
+    assert _ai_valid(base) is True
+    assert _ai_valid({**base, "analysis_provider": "fallback"}) is False
+    assert _ai_valid({**base, "analysis_provider": "freellmapi"}) is False
+    assert _ai_valid({**base, "hallucination_guard": "fallback_no_claim_without_evidence"}) is False
+    assert _ai_valid({**base, "probability": None}) is False
+
+
+def test_migration_marks_unknown_legacy_and_resets_stuck_cursor():
+    from scripts.migrate_state import migrate
+    state = {
+        "forecasts": [
+            {"forecast_id": "old-1", "raw_probability": 0, "created_ts": 123},
+            {"forecast_id": "verified", "analysis_provider": "openai",
+             "analytical_status": "OK", "legacy_unverified": False},
+        ],
+        "regional_cursor": 750,
+        "regional_cycle": 0,
+    }
+    result = migrate(state)
+    assert result["old_regional_cursor"] == 750
+    assert result["new_regional_cursor"] == 0
+    assert state["forecasts"][0]["legacy_unverified"] is True
+    assert state["forecasts"][0]["analysis_provider"] == "unknown_legacy"
+    assert state["forecasts"][0]["raw_probability"] == 0
+    assert state["forecasts"][1]["analysis_provider"] == "openai"
+    assert state["migration_log"][0]["old_regional_cursor"] == 750
