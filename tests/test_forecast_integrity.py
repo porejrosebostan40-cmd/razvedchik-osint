@@ -9,6 +9,7 @@ from riskwatch.ai import _validate
 from riskwatch.config import REGIONS
 from riskwatch.forecast import _resolved, _timestamp, forecast_record, calibration_summary, resolve_forecasts
 from riskwatch.runner import _ai_valid, _scenario_expired, telegram
+from riskwatch.store import Store
 
 
 def _record():
