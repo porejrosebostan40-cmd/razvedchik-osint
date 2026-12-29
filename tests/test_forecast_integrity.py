@@ -178,7 +178,8 @@ def test_migration_marks_unknown_legacy_and_resets_stuck_cursor():
         "forecasts": [
             {"forecast_id": "old-1", "raw_probability": 0, "created_ts": 123},
             {"forecast_id": "verified", "analysis_provider": "openai",
-             "analytical_status": "OK", "legacy_unverified": False},
+             "analytical_status": "OK", "hallucination_guard": "passed_evidence_gate_v2",
+             "legacy_unverified": False},
         ],
         "regional_cursor": 750,
         "regional_cycle": 0,
