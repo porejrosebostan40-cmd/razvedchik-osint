@@ -175,7 +175,7 @@ def telegram(text):
 
 def _evidence_ids(events):
     relevant = [e for e in events if _stage(e) > 0 or safe_root_event(e)]
-    relevant = sorted(relevant, key=lambda e: (_stage(e), e.get('published_ts', e.get('published', e.get('date', 0)))), reverse=True)[:20]
+    relevant = sorted(relevant, key=lambda e: (_stage(e), _timestamp(e)), reverse=True)[:20]
     return [hashlib.sha256((str(e.get('url', '')) + '|' + str(e.get('title', ''))).encode()).hexdigest()[:16] for e in relevant]
 
 
@@ -230,7 +230,11 @@ def _collect_region_batch(store, regions_batch):
     }
 
     for region in regions_batch:
-        queries = plan_queries(region)
+        try:
+            queries = plan_queries(region)
+        except Exception:
+            telemetry["queries_failed"] += 1
+            continue
         telemetry["queries_generated"] += len(queries)
         if not queries:
             telemetry["queries_failed"] += 1
