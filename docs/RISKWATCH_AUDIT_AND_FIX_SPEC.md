@@ -456,3 +456,8 @@ State merge:
 Миграция scripts/migrate_state.py --apply выполнена GitHub Actions Run 52678203656 с backup. 201 прогноз помечен legacy_unverified и unknown_legacy; cursor 750 -> 0. Post-migration smoke Run 52678534882: все проверки прошли, 20/20 запросов, 5 уникальных регионов, 0 сетевых ошибок, cursor 0 -> 5, forecasts 201 -> 201, calibration.resolved=0, insufficient_history. В артефакте присутствуют riskwatch_latest.json, smoke_report.json и riskwatch_smoke.stderr.log.
 
 Active OpenAI analysis and Telegram delivery remain unverified until the first normal production run after PR/merge. Do not describe the first scenario as fully reliability-validated before those checks and several clean cycles.
+
+
+Дополнение P0: migration_log теперь также дедуплицируется по каноническому JSON при объединении remote/local. Добавлен тест, исключающий повторение одной записи миграции при каждом штатном запуске.
+
+Ограничение провайдера: текущий AI gate принимает валидные прогнозы только при analysis_provider=openai; production workflow проверяет OPENAI_API_KEY и не передаёт настройки FreeLLMAPI. Бесплатный провайдер не считается готовой заменой для прогнозирования до отдельного решения по политике доверия и тестов.
