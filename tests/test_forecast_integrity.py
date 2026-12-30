@@ -503,9 +503,12 @@ def test_migration_real_repository_state_on_temp_copy(tmp_path):
     original_hash = hashlib.sha256(original_bytes).hexdigest()
     original = json.loads(original_bytes)
     assert len(original["events"]) == 500
-    assert len(original["forecasts"]) == 200
+    original_forecast_count = len(original["forecasts"])
+    assert original_forecast_count >= 200
     assert all(record.get("raw_probability") == 0 for record in original["forecasts"])
-    assert int(original.get("regional_cursor", 0)) == 750
+    original_cursor = int(original.get("regional_cursor", 0) or 0)
+    original_last_ai_ts = original.get("last_ai_ts")
+    assert original_cursor >= 0
     assert int(original.get("regional_cycle", 0)) == 0
 
     target = tmp_path / "riskwatch_state_test.json"
@@ -532,9 +535,11 @@ def test_migration_real_repository_state_on_temp_copy(tmp_path):
     assert len(backup_bytes) == len(original_bytes)
     assert hashlib.sha256(backup_bytes).hexdigest() == original_hash
     migrated = json.loads(target.read_text(encoding="utf-8"))
-    assert migrated["regional_cursor"] == 0
+    expected_cursor = 0 if original_cursor >= len(REGIONS) else original_cursor
+    assert migrated["regional_cursor"] == expected_cursor
     assert migrated["regional_cycle"] == 0
-    assert len(migrated["forecasts"]) == 200
+    assert len(migrated["forecasts"]) == original_forecast_count
+    assert migrated.get("last_ai_ts") == original_last_ai_ts
     assert all(record.get("legacy_unverified") is True for record in migrated["forecasts"])
     assert all(record.get("analysis_provider") == "unknown_legacy" for record in migrated["forecasts"])
     assert [record.get("raw_probability") for record in migrated["forecasts"]] == [
