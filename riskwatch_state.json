@@ -7453,7 +7453,9 @@
       "outcome": 0,
       "resolved_ts": 1791721773.935172,
       "brier": 0,
-      "issued_brier": 0.0009
+      "issued_brier": 0.0009,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791465032",
@@ -7480,7 +7482,9 @@
       "outcome": 0,
       "resolved_ts": 1791754981.876404,
       "brier": 0,
-      "issued_brier": 0.0009
+      "issued_brier": 0.0009,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791501012",
@@ -7507,7 +7511,9 @@
       "outcome": 0,
       "resolved_ts": 1791782764.67612,
       "brier": 0,
-      "issued_brier": 0.000841
+      "issued_brier": 0.000841,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791524235",
@@ -7534,7 +7540,9 @@
       "outcome": 0,
       "resolved_ts": 1791817307.485019,
       "brier": 0,
-      "issued_brier": 0.000841
+      "issued_brier": 0.000841,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791550636",
@@ -7561,7 +7569,9 @@
       "outcome": 0,
       "resolved_ts": 1791817307.485019,
       "brier": 0,
-      "issued_brier": 0.000784
+      "issued_brier": 0.000784,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791584971",
@@ -7588,7 +7598,9 @@
       "outcome": 0,
       "resolved_ts": 1791851207.235355,
       "brier": 0,
-      "issued_brier": 0.000729
+      "issued_brier": 0.000729,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791609662",
@@ -7615,7 +7627,9 @@
       "outcome": 0,
       "resolved_ts": 1791899809.256326,
       "brier": 0,
-      "issued_brier": 0.000676
+      "issued_brier": 0.000676,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791634492",
@@ -7642,7 +7656,9 @@
       "outcome": 0,
       "resolved_ts": 1791899809.256326,
       "brier": 0,
-      "issued_brier": 0.000676
+      "issued_brier": 0.000676,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791667574",
@@ -7669,7 +7685,9 @@
       "outcome": 0,
       "resolved_ts": 1791930588.454717,
       "brier": 0,
-      "issued_brier": 0.000625
+      "issued_brier": 0.000625,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791695583",
@@ -7696,7 +7714,9 @@
       "outcome": 0,
       "resolved_ts": 1791977654.697284,
       "brier": 0,
-      "issued_brier": 0.000576
+      "issued_brier": 0.000576,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791721774",
@@ -7723,7 +7743,9 @@
       "outcome": 0,
       "resolved_ts": 1791996982.890452,
       "brier": 0,
-      "issued_brier": 0.000576
+      "issued_brier": 0.000576,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791754982",
@@ -7750,7 +7772,9 @@
       "outcome": 0,
       "resolved_ts": 1792037261.727131,
       "brier": 0,
-      "issued_brier": 0.000529
+      "issued_brier": 0.000529,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791782765",
@@ -7777,7 +7801,9 @@
       "outcome": 0,
       "resolved_ts": 1792062726.173431,
       "brier": 0,
-      "issued_brier": 0.000529
+      "issued_brier": 0.000529,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791817308",
@@ -7804,7 +7830,9 @@
       "outcome": 0,
       "resolved_ts": 1792082589.089867,
       "brier": 0,
-      "issued_brier": 0.000484
+      "issued_brier": 0.000484,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791851208",
@@ -7831,7 +7859,9 @@
       "outcome": 0,
       "resolved_ts": 1792123409.170277,
       "brier": 0,
-      "issued_brier": 0.000441
+      "issued_brier": 0.000441,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791899810",
@@ -7858,7 +7888,9 @@
       "outcome": 0,
       "resolved_ts": 1792167929.593223,
       "brier": 0,
-      "issued_brier": 0.0004
+      "issued_brier": 0.0004,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "c2e1ffc60e5757c3-1791930589",
@@ -7885,7 +7917,9 @@
       "outcome": 0,
       "resolved_ts": 1792209275.006411,
       "brier": 0,
-      "issued_brier": 0.0004
+      "issued_brier": 0.0004,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1791977656",
@@ -7914,7 +7948,9 @@
       "outcome": 0,
       "resolved_ts": 1792250392.353125,
       "brier": 0,
-      "issued_brier": 0.0004
+      "issued_brier": 0.0004,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792013347",
@@ -7943,7 +7979,9 @@
       "outcome": 0,
       "resolved_ts": 1792296019.849658,
       "brier": 0,
-      "issued_brier": 0.000361
+      "issued_brier": 0.000361,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792037262",
@@ -7972,7 +8010,9 @@
       "outcome": 0,
       "resolved_ts": 1792320329.120057,
       "brier": 0,
-      "issued_brier": 0.000361
+      "issued_brier": 0.000361,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792062727",
@@ -8001,7 +8041,9 @@
       "outcome": 0,
       "resolved_ts": 1792338066.582623,
       "brier": 0,
-      "issued_brier": 0.000361
+      "issued_brier": 0.000361,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792098672",
@@ -8030,7 +8072,9 @@
       "outcome": 0,
       "resolved_ts": 1792383003.703984,
       "brier": 0,
-      "issued_brier": 0.000324
+      "issued_brier": 0.000324,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792123410",
@@ -8059,7 +8103,9 @@
       "outcome": 0,
       "resolved_ts": 1792383003.703984,
       "brier": 0,
-      "issued_brier": 0.000324
+      "issued_brier": 0.000324,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792148811",
@@ -8088,7 +8134,9 @@
       "outcome": 0,
       "resolved_ts": 1792413907.281814,
       "brier": 0,
-      "issued_brier": 0.000324
+      "issued_brier": 0.000324,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792183718",
@@ -8117,7 +8165,9 @@
       "outcome": 0,
       "resolved_ts": 1792447935.81812,
       "brier": 0,
-      "issued_brier": 0.000324
+      "issued_brier": 0.000324,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792209276",
@@ -8146,7 +8196,9 @@
       "outcome": 0,
       "resolved_ts": 1792470124.798419,
       "brier": 0,
-      "issued_brier": 0.000289
+      "issued_brier": 0.000289,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792232787",
@@ -8175,7 +8227,9 @@
       "outcome": 0,
       "resolved_ts": 1792494950.260749,
       "brier": 0,
-      "issued_brier": 0.000289
+      "issued_brier": 0.000289,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792268641",
@@ -8204,7 +8258,9 @@
       "outcome": 0,
       "resolved_ts": 1792531628.173052,
       "brier": 0,
-      "issued_brier": 0.000289
+      "issued_brier": 0.000289,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792296020",
@@ -8233,7 +8289,9 @@
       "outcome": 0,
       "resolved_ts": 1792555945.006356,
       "brier": 0,
-      "issued_brier": 0.000289
+      "issued_brier": 0.000289,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792320330",
@@ -8262,7 +8320,9 @@
       "outcome": 0,
       "resolved_ts": 1792582303.607514,
       "brier": 0,
-      "issued_brier": 0.000256
+      "issued_brier": 0.000256,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792355057",
@@ -8291,7 +8351,9 @@
       "outcome": 0,
       "resolved_ts": 1792618116.197611,
       "brier": 0,
-      "issued_brier": 0.000256
+      "issued_brier": 0.000256,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792383004",
@@ -8320,7 +8382,9 @@
       "outcome": 0,
       "resolved_ts": 1792642329.311728,
       "brier": 0,
-      "issued_brier": 0.000256
+      "issued_brier": 0.000256,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792413908",
@@ -8349,7 +8413,9 @@
       "outcome": 0,
       "resolved_ts": 1792688272.321237,
       "brier": 0,
-      "issued_brier": 0.000225
+      "issued_brier": 0.000225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792447936",
@@ -8378,7 +8444,9 @@
       "outcome": 0,
       "resolved_ts": 1792728965.553424,
       "brier": 0,
-      "issued_brier": 0.000225
+      "issued_brier": 0.000225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792470125",
@@ -8407,7 +8475,9 @@
       "outcome": 0,
       "resolved_ts": 1792754480.989192,
       "brier": 0,
-      "issued_brier": 0.000225
+      "issued_brier": 0.000225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792494951",
@@ -8436,7 +8506,9 @@
       "outcome": 0,
       "resolved_ts": 1792754480.989192,
       "brier": 0,
-      "issued_brier": 0.000225
+      "issued_brier": 0.000225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "39a4350a234d0b2c-1792531629",
@@ -8465,7 +8537,9 @@
       "outcome": 0,
       "resolved_ts": 1792814839.743332,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792555946",
@@ -8495,7 +8569,9 @@
       "outcome": 0,
       "resolved_ts": 1792838460.71097,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792582304",
@@ -8525,7 +8601,9 @@
       "outcome": 0,
       "resolved_ts": 1792856576.42611,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792618117",
@@ -8555,7 +8633,9 @@
       "outcome": 0,
       "resolved_ts": 1792901379.171057,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792642330",
@@ -8585,7 +8665,9 @@
       "outcome": 0,
       "resolved_ts": 1792926311.729273,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792668706",
@@ -8615,7 +8697,9 @@
       "outcome": 0,
       "resolved_ts": 1792943614.300216,
       "brier": 0,
-      "issued_brier": 0.000196
+      "issued_brier": 0.000196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "8928dd72d23fbfd1-1792704232",
@@ -8645,7 +8729,9 @@
       "outcome": 1,
       "resolved_ts": 1792988009.417024,
       "brier": 1,
-      "issued_brier": 0.972196
+      "issued_brier": 0.972196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b0a5ae32282bf9f2-1792728966",
@@ -8682,7 +8768,9 @@
       "outcome": 1,
       "resolved_ts": 1793018307.327252,
       "brier": 1,
-      "issued_brier": 0.974169
+      "issued_brier": 0.974169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "83bf8e71bad66b75-1792754481",
@@ -8721,7 +8809,9 @@
       "outcome": 1,
       "resolved_ts": 1793018307.327252,
       "brier": 1,
-      "issued_brier": 0.974169
+      "issued_brier": 0.974169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "f6bd1f4e65b3ca94-1792790105",
@@ -8761,7 +8851,9 @@
       "outcome": 1,
       "resolved_ts": 1793053882.618883,
       "brier": 1,
-      "issued_brier": 0.974169
+      "issued_brier": 0.974169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4e650bf7173b66f8-1792814840",
@@ -8803,7 +8895,9 @@
       "outcome": 1,
       "resolved_ts": 1793075546.66715,
       "brier": 1,
-      "issued_brier": 0.974169
+      "issued_brier": 0.974169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4e650bf7173b66f8-1792838461",
@@ -8845,7 +8939,9 @@
       "outcome": 1,
       "resolved_ts": 1793102094.846341,
       "brier": 1,
-      "issued_brier": 0.974169
+      "issued_brier": 0.974169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "57d9e8677c8e4ce3-1792873913",
@@ -8887,7 +8983,9 @@
       "outcome": 1,
       "resolved_ts": 1793138430.527136,
       "brier": 1,
-      "issued_brier": 0.976144
+      "issued_brier": 0.976144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4252fefec966c594-1792901380",
@@ -8929,7 +9027,9 @@
       "outcome": 1,
       "resolved_ts": 1793163902.054964,
       "brier": 1,
-      "issued_brier": 0.976144
+      "issued_brier": 0.976144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4252fefec966c594-1792926312",
@@ -8971,7 +9071,9 @@
       "outcome": 1,
       "resolved_ts": 1793190670.35053,
       "brier": 1,
-      "issued_brier": 0.976144
+      "issued_brier": 0.976144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "053d64c73f3bb66f-1792943615",
@@ -9013,7 +9115,9 @@
       "outcome": 1,
       "resolved_ts": 1793226342.018104,
       "brier": 1,
-      "issued_brier": 0.976144
+      "issued_brier": 0.976144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "d56369a125ab9b04-1792960808",
@@ -9055,7 +9159,9 @@
       "outcome": 0,
       "resolved_ts": 1793226342.018104,
       "brier": 0,
-      "issued_brier": 0.000144
+      "issued_brier": 0.000144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "d56369a125ab9b04-1792988010",
@@ -9097,7 +9203,9 @@
       "outcome": 0,
       "resolved_ts": 1793251035.55429,
       "brier": 0,
-      "issued_brier": 0.000576
+      "issued_brier": 0.000576,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793018308",
@@ -9139,7 +9247,9 @@
       "outcome": 0,
       "resolved_ts": 1793277720.883239,
       "brier": 0,
-      "issued_brier": 0.002209
+      "issued_brier": 0.002209,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793053883",
@@ -9181,7 +9291,9 @@
       "outcome": 0,
       "resolved_ts": 1793313508.062089,
       "brier": 0,
-      "issued_brier": 0.003249
+      "issued_brier": 0.003249,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793075547",
@@ -9223,7 +9335,9 @@
       "outcome": 0,
       "resolved_ts": 1793337402.536579,
       "brier": 0,
-      "issued_brier": 0.004624
+      "issued_brier": 0.004624,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793102095",
@@ -9265,7 +9379,9 @@
       "outcome": 0,
       "resolved_ts": 1793363612.573203,
       "brier": 0,
-      "issued_brier": 0.006241
+      "issued_brier": 0.006241,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793138431",
@@ -9307,7 +9423,9 @@
       "outcome": 0,
       "resolved_ts": 1793398081.057928,
       "brier": 0,
-      "issued_brier": 0.007921
+      "issued_brier": 0.007921,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793163903",
@@ -9349,7 +9467,9 @@
       "outcome": 1,
       "resolved_ts": 1793447980.235893,
       "brier": 1,
-      "issued_brier": 0.811801
+      "issued_brier": 0.811801,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a959ec5185320fa2-1793190671",
@@ -9391,7 +9511,9 @@
       "outcome": 1,
       "resolved_ts": 1793466796.629311,
       "brier": 1,
-      "issued_brier": 0.793881
+      "issued_brier": 0.793881,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "96eba4d3cbce39d3-1793226343",
@@ -9433,7 +9555,9 @@
       "outcome": 1,
       "resolved_ts": 1793511000.234777,
       "brier": 1,
-      "issued_brier": 0.779689
+      "issued_brier": 0.779689,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "96eba4d3cbce39d3-1793251036",
@@ -9475,7 +9599,9 @@
       "outcome": 1,
       "resolved_ts": 1793511000.234777,
       "brier": 1,
-      "issued_brier": 0.781456
+      "issued_brier": 0.781456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "96eba4d3cbce39d3-1793277722",
@@ -9517,7 +9643,9 @@
       "outcome": 1,
       "resolved_ts": 1793537989.119682,
       "brier": 1,
-      "issued_brier": 0.783225
+      "issued_brier": 0.783225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "96eba4d3cbce39d3-1793313509",
@@ -9559,7 +9687,9 @@
       "outcome": 1,
       "resolved_ts": 1793597305.928827,
       "brier": 1,
-      "issued_brier": 0.786769
+      "issued_brier": 0.786769,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "2169c8201fa26eef-1793337403",
@@ -9601,7 +9731,9 @@
       "outcome": 1,
       "resolved_ts": 1793597305.928827,
       "brier": 1,
-      "issued_brier": 0.788544
+      "issued_brier": 0.788544,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "2169c8201fa26eef-1793363614",
@@ -9643,7 +9775,9 @@
       "outcome": 1,
       "resolved_ts": 1793632907.019903,
       "brier": 1,
-      "issued_brier": 0.790321
+      "issued_brier": 0.790321,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "2169c8201fa26eef-1793398082",
@@ -9685,7 +9819,9 @@
       "outcome": 1,
       "resolved_ts": 1793666952.877535,
       "brier": 1,
-      "issued_brier": 0.7921
+      "issued_brier": 0.7921,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "f766ba788dca8d1b-1793422761",
@@ -9727,7 +9863,9 @@
       "outcome": 0,
       "resolved_ts": 1793714174.495174,
       "brier": 0,
-      "issued_brier": 0.0121
+      "issued_brier": 0.0121,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "f766ba788dca8d1b-1793447981",
@@ -9769,7 +9907,9 @@
       "outcome": 0,
       "resolved_ts": 1793714174.495174,
       "brier": 0,
-      "issued_brier": 0.014161
+      "issued_brier": 0.014161,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793466797",
@@ -9811,7 +9951,9 @@
       "outcome": 0,
       "resolved_ts": 1793747128.608024,
       "brier": 0,
-      "issued_brier": 0.016129
+      "issued_brier": 0.016129,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793511001",
@@ -9853,7 +9995,9 @@
       "outcome": 0,
       "resolved_ts": 1793771186.940376,
       "brier": 0,
-      "issued_brier": 0.020736
+      "issued_brier": 0.020736,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793537990",
@@ -9895,7 +10039,9 @@
       "outcome": 0,
       "resolved_ts": 1793801370.850153,
       "brier": 0,
-      "issued_brier": 0.023104
+      "issued_brier": 0.023104,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793570056",
@@ -9937,7 +10083,9 @@
       "outcome": 0,
       "resolved_ts": 1793834889.326105,
       "brier": 0,
-      "issued_brier": 0.023104
+      "issued_brier": 0.023104,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793597307",
@@ -9979,7 +10127,9 @@
       "outcome": 0,
       "resolved_ts": 1793858673.991187,
       "brier": 0,
-      "issued_brier": 0.028224
+      "issued_brier": 0.028224,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793632908",
@@ -10021,7 +10171,9 @@
       "outcome": 0,
       "resolved_ts": 1793907959.7339,
       "brier": 0,
-      "issued_brier": 0.030976
+      "issued_brier": 0.030976,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793666954",
@@ -10063,7 +10215,9 @@
       "outcome": 0,
       "resolved_ts": 1793944764.774577,
       "brier": 0,
-      "issued_brier": 0.033489
+      "issued_brier": 0.033489,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793714175",
@@ -10105,7 +10259,9 @@
       "outcome": 0,
       "resolved_ts": 1793974149.682301,
       "brier": 0,
-      "issued_brier": 0.0324
+      "issued_brier": 0.0324,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793747129",
@@ -10147,7 +10303,9 @@
       "outcome": 0,
       "resolved_ts": 1794029467.215092,
       "brier": 0,
-      "issued_brier": 0.032041
+      "issued_brier": 0.032041,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793771188",
@@ -10189,7 +10347,9 @@
       "outcome": 0,
       "resolved_ts": 1794055552.8751,
       "brier": 0,
-      "issued_brier": 0.031329
+      "issued_brier": 0.031329,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793801372",
@@ -10231,7 +10391,9 @@
       "outcome": 0,
       "resolved_ts": 1794087593.03876,
       "brier": 0,
-      "issued_brier": 0.030625
+      "issued_brier": 0.030625,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793834890",
@@ -10273,7 +10435,9 @@
       "outcome": 0,
       "resolved_ts": 1794115926.445836,
       "brier": 0,
-      "issued_brier": 0.030276
+      "issued_brier": 0.030276,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793858675",
@@ -10315,7 +10479,9 @@
       "outcome": 0,
       "resolved_ts": 1794143097.660963,
       "brier": 0,
-      "issued_brier": 0.029584
+      "issued_brier": 0.029584,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793907960",
@@ -10357,7 +10523,9 @@
       "outcome": 0,
       "resolved_ts": 1794174817.346519,
       "brier": 0,
-      "issued_brier": 0.029241
+      "issued_brier": 0.029241,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793944765",
@@ -10399,7 +10567,9 @@
       "outcome": 0,
       "resolved_ts": 1794239294.921434,
       "brier": 0,
-      "issued_brier": 0.028561
+      "issued_brier": 0.028561,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1793974150",
@@ -10441,7 +10611,9 @@
       "outcome": 0,
       "resolved_ts": 1794239294.921434,
       "brier": 0,
-      "issued_brier": 0.028224
+      "issued_brier": 0.028224,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "4642561384d83152-1794005738",
@@ -10483,7 +10655,9 @@
       "outcome": 0,
       "resolved_ts": 1794273788.080223,
       "brier": 0,
-      "issued_brier": 0.028224
+      "issued_brier": 0.028224,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "083cd565143c3a7f-1794029468",
@@ -10525,7 +10699,9 @@
       "outcome": 0,
       "resolved_ts": 1794321596.001403,
       "brier": 0,
-      "issued_brier": 0.027889
+      "issued_brier": 0.027889,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "083cd565143c3a7f-1794055554",
@@ -10567,7 +10743,9 @@
       "outcome": 0,
       "resolved_ts": 1794321596.001403,
       "brier": 0,
-      "issued_brier": 0.027225
+      "issued_brier": 0.027225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "079201f4868b5eb0-1794087593",
@@ -10609,7 +10787,9 @@
       "outcome": 0,
       "resolved_ts": 1794351834.794314,
       "brier": 0,
-      "issued_brier": 0.026896
+      "issued_brier": 0.026896,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "079201f4868b5eb0-1794115927",
@@ -10651,7 +10831,9 @@
       "outcome": 0,
       "resolved_ts": 1794375612.270458,
       "brier": 0,
-      "issued_brier": 0.026569
+      "issued_brier": 0.026569,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "079201f4868b5eb0-1794143098",
@@ -10693,7 +10875,9 @@
       "outcome": 0,
       "resolved_ts": 1794405323.948604,
       "brier": 0,
-      "issued_brier": 0.025921
+      "issued_brier": 0.025921,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794174818",
@@ -10735,7 +10919,9 @@
       "outcome": 0,
       "resolved_ts": 1794442947.105373,
       "brier": 0,
-      "issued_brier": 0.0256
+      "issued_brier": 0.0256,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794202964",
@@ -10777,7 +10963,9 @@
       "outcome": 0,
       "resolved_ts": 1794495389.108866,
       "brier": 0,
-      "issued_brier": 0.0256
+      "issued_brier": 0.0256,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794239296",
@@ -10819,7 +11007,9 @@
       "outcome": 0,
       "resolved_ts": 1794525948.704008,
       "brier": 0,
-      "issued_brier": 0.024649
+      "issued_brier": 0.024649,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794273789",
@@ -10861,7 +11051,9 @@
       "outcome": 0,
       "resolved_ts": 1794549734.589445,
       "brier": 0,
-      "issued_brier": 0.024336
+      "issued_brier": 0.024336,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794321597",
@@ -10903,7 +11095,9 @@
       "outcome": 0,
       "resolved_ts": 1794598032.376942,
       "brier": 0,
-      "issued_brier": 0.023716
+      "issued_brier": 0.023716,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794351835",
@@ -10945,7 +11139,9 @@
       "outcome": 0,
       "resolved_ts": 1794635459.554244,
       "brier": 0,
-      "issued_brier": 0.023409
+      "issued_brier": 0.023409,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "9b96341bcbbb20ff-1794375613",
@@ -10987,7 +11183,9 @@
       "outcome": 0,
       "resolved_ts": 1794635459.554244,
       "brier": 0,
-      "issued_brier": 0.023104
+      "issued_brier": 0.023104,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794405325",
@@ -11029,7 +11227,9 @@
       "outcome": 0,
       "resolved_ts": 1794694290.524122,
       "brier": 0,
-      "issued_brier": 0.0225
+      "issued_brier": 0.0225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794442948",
@@ -11071,7 +11271,9 @@
       "outcome": 0,
       "resolved_ts": 1794721897.50476,
       "brier": 0,
-      "issued_brier": 0.022201
+      "issued_brier": 0.022201,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794495390",
@@ -11113,7 +11315,9 @@
       "outcome": 0,
       "resolved_ts": 1794782422.135331,
       "brier": 0,
-      "issued_brier": 0.021904
+      "issued_brier": 0.021904,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794525950",
@@ -11155,7 +11359,9 @@
       "outcome": 0,
       "resolved_ts": 1794808330.435883,
       "brier": 0,
-      "issued_brier": 0.021609
+      "issued_brier": 0.021609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794549736",
@@ -11197,7 +11403,9 @@
       "outcome": 0,
       "resolved_ts": 1794842704.99987,
       "brier": 0,
-      "issued_brier": 0.021316
+      "issued_brier": 0.021316,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "78819622a473e030-1794598034",
@@ -11239,7 +11447,9 @@
       "outcome": 0,
       "resolved_ts": 1794880036.720473,
       "brier": 0,
-      "issued_brier": 0.021025
+      "issued_brier": 0.021025,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794635460",
@@ -11281,7 +11491,9 @@
       "outcome": 0,
       "resolved_ts": 1794930404.880609,
       "brier": 0,
-      "issued_brier": 0.020449
+      "issued_brier": 0.020449,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794662265",
@@ -11323,7 +11535,9 @@
       "outcome": 0,
       "resolved_ts": 1794930404.880609,
       "brier": 0,
-      "issued_brier": 0.020449
+      "issued_brier": 0.020449,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794694291",
@@ -11365,7 +11579,9 @@
       "outcome": 0,
       "resolved_ts": 1794962992.417381,
       "brier": 0,
-      "issued_brier": 0.020164
+      "issued_brier": 0.020164,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794721898",
@@ -11407,7 +11623,9 @@
       "outcome": 0,
       "resolved_ts": 1795015609.009193,
       "brier": 0,
-      "issued_brier": 0.019881
+      "issued_brier": 0.019881,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794750378",
@@ -11449,7 +11667,9 @@
       "outcome": 0,
       "resolved_ts": 1795015609.009193,
       "brier": 0,
-      "issued_brier": 0.019881
+      "issued_brier": 0.019881,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794782423",
@@ -11491,7 +11711,9 @@
       "outcome": 0,
       "resolved_ts": 1795046833.855328,
       "brier": 0,
-      "issued_brier": 0.0196
+      "issued_brier": 0.0196,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794808331",
@@ -11533,7 +11755,9 @@
       "outcome": 0,
       "resolved_ts": 1795102379.17577,
       "brier": 0,
-      "issued_brier": 0.019321
+      "issued_brier": 0.019321,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794842707",
@@ -11575,7 +11799,9 @@
       "outcome": 0,
       "resolved_ts": 1795102379.17577,
       "brier": 0,
-      "issued_brier": 0.019044
+      "issued_brier": 0.019044,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794880038",
@@ -11617,7 +11843,9 @@
       "outcome": 0,
       "resolved_ts": 1795187528.481804,
       "brier": 0,
-      "issued_brier": 0.018769
+      "issued_brier": 0.018769,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794930406",
@@ -11659,7 +11887,9 @@
       "outcome": 0,
       "resolved_ts": 1795218758.142101,
       "brier": 0,
-      "issued_brier": 0.018225
+      "issued_brier": 0.018225,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1794962993",
@@ -11701,7 +11931,9 @@
       "outcome": 0,
       "resolved_ts": 1795243073.026437,
       "brier": 0,
-      "issued_brier": 0.017956
+      "issued_brier": 0.017956,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795015611",
@@ -11743,7 +11975,9 @@
       "outcome": 0,
       "resolved_ts": 1795287458.039494,
       "brier": 0,
-      "issued_brier": 0.017424
+      "issued_brier": 0.017424,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795046834",
@@ -11785,7 +12019,9 @@
       "outcome": 0,
       "resolved_ts": 1795327543.980138,
       "brier": 0,
-      "issued_brier": 0.017424
+      "issued_brier": 0.017424,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795102381",
@@ -11827,7 +12063,9 @@
       "outcome": 0,
       "resolved_ts": 1795375139.953834,
       "brier": 0,
-      "issued_brier": 0.0169
+      "issued_brier": 0.0169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795134595",
@@ -11869,7 +12107,9 @@
       "outcome": 0,
       "resolved_ts": 1795417063.743314,
       "brier": 0,
-      "issued_brier": 0.0169
+      "issued_brier": 0.0169,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795187529",
@@ -11911,7 +12151,9 @@
       "outcome": 0,
       "resolved_ts": 1795477246.149381,
       "brier": 0,
-      "issued_brier": 0.016641
+      "issued_brier": 0.016641,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795218759",
@@ -11953,7 +12195,9 @@
       "outcome": 0,
       "resolved_ts": 1795512256.229354,
       "brier": 0,
-      "issued_brier": 0.016384
+      "issued_brier": 0.016384,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795243074",
@@ -11995,7 +12239,9 @@
       "outcome": 0,
       "resolved_ts": 1795512256.229354,
       "brier": 0,
-      "issued_brier": 0.016129
+      "issued_brier": 0.016129,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795287459",
@@ -12037,7 +12283,9 @@
       "outcome": 0,
       "resolved_ts": 1795558307.739527,
       "brier": 0,
-      "issued_brier": 0.016129
+      "issued_brier": 0.016129,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "66041c519efefac9-1795327545",
@@ -12079,7 +12327,9 @@
       "outcome": 0,
       "resolved_ts": 1795593371.548842,
       "brier": 0,
-      "issued_brier": 0.015876
+      "issued_brier": 0.015876,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "63716214e26abdb3-1795375141",
@@ -12121,7 +12371,9 @@
       "outcome": 0,
       "resolved_ts": 1795642085.611353,
       "brier": 0,
-      "issued_brier": 0.015625
+      "issued_brier": 0.015625,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "63716214e26abdb3-1795417064",
@@ -12163,7 +12415,9 @@
       "outcome": 0,
       "resolved_ts": 1795679257.948344,
       "brier": 0,
-      "issued_brier": 0.015376
+      "issued_brier": 0.015376,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "63716214e26abdb3-1795477247",
@@ -12205,7 +12459,9 @@
       "outcome": 0,
       "resolved_ts": 1795765622.712796,
       "brier": 0,
-      "issued_brier": 0.015129
+      "issued_brier": 0.015129,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "42b858290a17bd3c-1795512257",
@@ -12247,7 +12503,9 @@
       "outcome": 0,
       "resolved_ts": 1795813067.944954,
       "brier": 0,
-      "issued_brier": 0.014884
+      "issued_brier": 0.014884,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795558308",
@@ -12289,7 +12547,9 @@
       "outcome": 0,
       "resolved_ts": 1795850192.10456,
       "brier": 0,
-      "issued_brier": 0.014641
+      "issued_brier": 0.014641,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795593372",
@@ -12331,7 +12591,9 @@
       "outcome": 0,
       "resolved_ts": 1795895321.51849,
       "brier": 0,
-      "issued_brier": 0.0144
+      "issued_brier": 0.0144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795642086",
@@ -12373,7 +12635,9 @@
       "outcome": 0,
       "resolved_ts": 1795934942.788479,
       "brier": 0,
-      "issued_brier": 0.0144
+      "issued_brier": 0.0144,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795679259",
@@ -12415,7 +12679,9 @@
       "outcome": 0,
       "resolved_ts": 1795983332.739275,
       "brier": 0,
-      "issued_brier": 0.014161
+      "issued_brier": 0.014161,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795727727",
@@ -12457,7 +12723,9 @@
       "outcome": 0,
       "resolved_ts": 1796023956.210953,
       "brier": 0,
-      "issued_brier": 0.014161
+      "issued_brier": 0.014161,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795765624",
@@ -12499,7 +12767,9 @@
       "outcome": 0,
       "resolved_ts": 1796089022.473863,
       "brier": 0,
-      "issued_brier": 0.013924
+      "issued_brier": 0.013924,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795813068",
@@ -12541,7 +12811,9 @@
       "outcome": 0,
       "resolved_ts": 1796089022.473863,
       "brier": 0,
-      "issued_brier": 0.013924
+      "issued_brier": 0.013924,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795850193",
@@ -12583,7 +12855,9 @@
       "outcome": 0,
       "resolved_ts": 1796176279.568255,
       "brier": 0,
-      "issued_brier": 0.013689
+      "issued_brier": 0.013689,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795895322",
@@ -12625,7 +12899,9 @@
       "outcome": 0,
       "resolved_ts": 1796176279.568255,
       "brier": 0,
-      "issued_brier": 0.013456
+      "issued_brier": 0.013456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795934943",
@@ -12667,7 +12943,9 @@
       "outcome": 0,
       "resolved_ts": 1796280453.067495,
       "brier": 0,
-      "issued_brier": 0.013456
+      "issued_brier": 0.013456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1795983334",
@@ -12709,7 +12987,9 @@
       "outcome": 0,
       "resolved_ts": 1796280453.067495,
       "brier": 0,
-      "issued_brier": 0.013456
+      "issued_brier": 0.013456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1796023957",
@@ -12751,7 +13031,9 @@
       "outcome": 0,
       "resolved_ts": 1796370040.741758,
       "brier": 0,
-      "issued_brier": 0.013456
+      "issued_brier": 0.013456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1796089023",
@@ -12793,7 +13075,9 @@
       "outcome": 0,
       "resolved_ts": 1796370040.741758,
       "brier": 0,
-      "issued_brier": 0.013456
+      "issued_brier": 0.013456,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1796176280",
@@ -12835,7 +13119,9 @@
       "outcome": 0,
       "resolved_ts": 1796454284.566398,
       "brier": 0,
-      "issued_brier": 0.012996
+      "issued_brier": 0.012996,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3b623ca9a4bda204-1796280454",
@@ -12877,7 +13163,9 @@
       "outcome": 0,
       "resolved_ts": 1796540047.902975,
       "brier": 0,
-      "issued_brier": 0.012769
+      "issued_brier": 0.012769,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3c0182a8ebbc52b3-1796370041",
@@ -12919,7 +13207,9 @@
       "outcome": 0,
       "resolved_ts": 1796694155.327284,
       "brier": 0,
-      "issued_brier": 0.012544
+      "issued_brier": 0.012544,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "3c0182a8ebbc52b3-1796416539",
@@ -12961,7 +13251,9 @@
       "outcome": 0,
       "resolved_ts": 1796694155.327284,
       "brier": 0,
-      "issued_brier": 0.012544
+      "issued_brier": 0.012544,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796454286",
@@ -13003,7 +13295,9 @@
       "outcome": 0,
       "resolved_ts": 1796752701.826227,
       "brier": 0,
-      "issued_brier": 0.012321
+      "issued_brier": 0.012321,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796501536",
@@ -13045,7 +13339,9 @@
       "outcome": 0,
       "resolved_ts": 1796787357.811953,
       "brier": 0,
-      "issued_brier": 0.012321
+      "issued_brier": 0.012321,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796540048",
@@ -13087,7 +13383,9 @@
       "outcome": 0,
       "resolved_ts": 1796847831.935909,
       "brier": 0,
-      "issued_brier": 0.0121
+      "issued_brier": 0.0121,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796587977",
@@ -13129,7 +13427,9 @@
       "outcome": 0,
       "resolved_ts": 1796847831.935909,
       "brier": 0,
-      "issued_brier": 0.0121
+      "issued_brier": 0.0121,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796628439",
@@ -13171,7 +13471,9 @@
       "outcome": 0,
       "resolved_ts": 1796911163.769882,
       "brier": 0,
-      "issued_brier": 0.0121
+      "issued_brier": 0.0121,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796694156",
@@ -13213,7 +13515,9 @@
       "outcome": 0,
       "resolved_ts": 1796979836.399976,
       "brier": 0,
-      "issued_brier": 0.011881
+      "issued_brier": 0.011881,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796752703",
@@ -13255,7 +13559,9 @@
       "outcome": 0,
       "resolved_ts": 1797053852.107652,
       "brier": 0,
-      "issued_brier": 0.011881
+      "issued_brier": 0.011881,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796787358",
@@ -13297,7 +13603,9 @@
       "outcome": 0,
       "resolved_ts": 1797053852.107652,
       "brier": 0,
-      "issued_brier": 0.011664
+      "issued_brier": 0.011664,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796847832",
@@ -13339,7 +13647,9 @@
       "outcome": 0,
       "resolved_ts": 1797112426.070926,
       "brier": 0,
-      "issued_brier": 0.011449
+      "issued_brier": 0.011449,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "5a1f619b6a39d370-1796911164",
@@ -13381,7 +13691,9 @@
       "outcome": 0,
       "resolved_ts": 1797233669.01707,
       "brier": 0,
-      "issued_brier": 0.011236
+      "issued_brier": 0.011236,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "1265920891c138d9-1796979837",
@@ -13423,7 +13735,9 @@
       "outcome": 0,
       "resolved_ts": 1797328425.108963,
       "brier": 0,
-      "issued_brier": 0.011236
+      "issued_brier": 0.011236,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "1265920891c138d9-1797053853",
@@ -13465,7 +13779,9 @@
       "outcome": 0,
       "resolved_ts": 1797328425.108963,
       "brier": 0,
-      "issued_brier": 0.011025
+      "issued_brier": 0.011025,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797112427",
@@ -13507,7 +13823,9 @@
       "outcome": 0,
       "resolved_ts": 1797400045.316863,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797166290",
@@ -13549,7 +13867,9 @@
       "outcome": 0,
       "resolved_ts": 1797440203.515333,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797233669",
@@ -13591,7 +13911,9 @@
       "outcome": 0,
       "resolved_ts": 1797511410.460392,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797328426",
@@ -13633,7 +13955,9 @@
       "outcome": 0,
       "resolved_ts": 1797596518.185035,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797400046",
@@ -13675,7 +13999,9 @@
       "outcome": 0,
       "resolved_ts": 1797680729.421155,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797440204",
@@ -13717,7 +14043,9 @@
       "outcome": 0,
       "resolved_ts": 1797714250.622398,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797465266",
@@ -13759,7 +14087,9 @@
       "outcome": 0,
       "resolved_ts": 1797741020.018366,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797511411",
@@ -13801,7 +14131,9 @@
       "outcome": 0,
       "resolved_ts": 1797786308.312426,
       "brier": 0,
-      "issued_brier": 0.010201
+      "issued_brier": 0.010201,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797544549",
@@ -13843,7 +14175,9 @@
       "outcome": 0,
       "resolved_ts": 1797829017.413995,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797569442",
@@ -13885,7 +14219,9 @@
       "outcome": 0,
       "resolved_ts": 1797829017.413995,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797596519",
@@ -13927,7 +14263,9 @@
       "outcome": 0,
       "resolved_ts": 1797864312.759423,
       "brier": 0,
-      "issued_brier": 0.010404
+      "issued_brier": 0.010404,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797630400",
@@ -13969,7 +14307,9 @@
       "outcome": 0,
       "resolved_ts": 1797898641.582074,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797655339",
@@ -14011,7 +14351,9 @@
       "outcome": 0,
       "resolved_ts": 1797947177.355657,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797680730",
@@ -14053,7 +14395,9 @@
       "outcome": 0,
       "resolved_ts": 1797947177.355657,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "b289bdbc1d38d99a-1797714251",
@@ -14095,7 +14439,9 @@
       "outcome": 0,
       "resolved_ts": 1797979980.126531,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797741020",
@@ -14137,7 +14483,9 @@
       "outcome": 0,
       "resolved_ts": 1798004176.172835,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797767582",
@@ -14179,7 +14527,9 @@
       "outcome": 0,
       "resolved_ts": 1798032489.496919,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797801670",
@@ -14221,7 +14571,9 @@
       "outcome": 0,
       "resolved_ts": 1798065892.083552,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797829018",
@@ -14263,7 +14615,9 @@
       "outcome": 0,
       "resolved_ts": 1798090771.365801,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797864313",
@@ -14305,7 +14659,9 @@
       "outcome": 0,
       "resolved_ts": 1798151932.505143,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797898642",
@@ -14347,7 +14703,9 @@
       "outcome": 0,
       "resolved_ts": 1798176542.917108,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797947178",
@@ -14389,7 +14747,9 @@
       "outcome": 0,
       "resolved_ts": 1798238363.222301,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1797979981",
@@ -14431,7 +14791,9 @@
       "outcome": 0,
       "resolved_ts": 1798262696.472303,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798004178",
@@ -14473,7 +14835,9 @@
       "outcome": 0,
       "resolved_ts": 1798289072.118471,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798032490",
@@ -14515,7 +14879,9 @@
       "outcome": 0,
       "resolved_ts": 1798320975.140747,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798065893",
@@ -14557,7 +14923,9 @@
       "outcome": 0,
       "resolved_ts": 1798348311.612527,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798090772",
@@ -14599,7 +14967,9 @@
       "outcome": 0,
       "resolved_ts": 1798376167.363837,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798119325",
@@ -14641,7 +15011,9 @@
       "outcome": 0,
       "resolved_ts": 1798408822.744156,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798151933",
@@ -14683,7 +15055,9 @@
       "outcome": 0,
       "resolved_ts": 1798436594.452657,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798176543",
@@ -14725,7 +15099,9 @@
       "outcome": 0,
       "resolved_ts": 1798436594.452657,
       "brier": 0,
-      "issued_brier": 0.010609
+      "issued_brier": 0.010609,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798205186",
@@ -14767,7 +15143,9 @@
       "outcome": 0,
       "resolved_ts": 1798473693.506274,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798238364",
@@ -14809,7 +15187,9 @@
       "outcome": 0,
       "resolved_ts": 1798508376.252071,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798262697",
@@ -14851,7 +15231,9 @@
       "outcome": 0,
       "resolved_ts": 1798555734.798256,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798289073",
@@ -14893,7 +15275,9 @@
       "outcome": 0,
       "resolved_ts": 1798555734.798256,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798320976",
@@ -14935,7 +15319,9 @@
       "outcome": 0,
       "resolved_ts": 1798586378.487193,
       "brier": 0,
-      "issued_brier": 0.010816
+      "issued_brier": 0.010816,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798348312",
@@ -14977,7 +15363,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798376168",
@@ -15019,7 +15407,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798408823",
@@ -15061,7 +15451,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798436595",
@@ -15103,7 +15495,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798473694",
@@ -15145,7 +15539,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798508377",
@@ -15187,7 +15583,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798555735",
@@ -15229,7 +15627,9 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     },
     {
       "forecast_id": "a37fcadad4fa9edd-1798586379",
@@ -15271,12 +15671,20 @@
       "outcome": null,
       "resolved_ts": null,
       "brier": null,
-      "issued_brier": null
+      "issued_brier": null,
+      "legacy_unverified": true,
+      "analysis_provider": "unknown_legacy"
     }
   ],
   "last_ai_ts": 1798586372.0188842,
-  "regional_cursor": 750,
+  "regional_cursor": 0,
   "regional_cycle": 0,
   "telemetry": [],
-  "migration_log": []
+  "migration_log": [
+    {
+      "migration": "riskwatch_integrity_p0",
+      "old_regional_cursor": 750,
+      "new_regional_cursor": 0
+    }
+  ]
 }
