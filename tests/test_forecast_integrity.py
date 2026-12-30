@@ -74,6 +74,33 @@ def test_failed_queries_prevent_negative_resolution():
     assert result["outcome"] is None
 
 
+def test_network_request_failure_prevents_negative_resolution():
+    from riskwatch.forecast import _coverage_is_sufficient
+
+    snapshots = [{
+        "window_ts": 150,
+        "regions_checked": list(REGIONS),
+        "regions_checked_count": len(REGIONS),
+        "queries_generated": 20,
+        "queries_executed": 20,
+        "queries_failed": 0,
+        "network_requests_failed": 1,
+        "dated_events_found": 1,
+    }]
+    event = {
+        "title": "В исправительной колонии прошёл культурный конкурс",
+        "url": "https://example.org/news",
+        "published_ts": 150,
+    }
+
+    assert len(set(snapshots[0]["regions_checked"])) == 89
+    assert _coverage_is_sufficient(snapshots, 100, 200) is False
+
+    result = resolve_forecasts([_record()], [event], snapshots, now=201)[0]
+    assert result["outcome"] is None
+    assert result["resolution_status"] == "unresolved_insufficient_coverage"
+
+
 
 def test_planned_but_unexecuted_queries_prevent_negative_resolution():
     snapshots = [{
