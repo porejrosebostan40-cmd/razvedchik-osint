@@ -126,7 +126,7 @@ jobs:
               return {k:f[k] for k in keep if k in f}
           remote=json.loads(Path('riskwatch_state.json').read_text(encoding='utf-8'))
           local=json.loads(Path('/tmp/riskwatch_state.local.json').read_text(encoding='utf-8'))
-          from riskwatch.state_merge import merge_events, merge_decisions
+          from riskwatch.state_merge import merge_events, merge_decisions, merge_migration_log
           events=merge_events(remote.get('events',{}), local.get('events',{}))
           cleaned=[]
           for k,v in events.items():
@@ -142,7 +142,7 @@ jobs:
           forecasts=[compact_forecast(x) for x in forecasts]
           telemetry={str(x.get('window_ts')):x for x in remote.get('telemetry',[])+local.get('telemetry',[]) if isinstance(x,dict)}
           telemetry=sorted(telemetry.values(),key=lambda x:x.get('window_ts',0))[-2000:]
-          migration_log=(remote.get('migration_log',[])+local.get('migration_log',[]))[-100:]
+          migration_log=merge_migration_log(remote.get('migration_log',[]), local.get('migration_log',[]), limit=100)
           merged={'events':events,'decisions':decisions,'forecasts':forecasts,'telemetry':telemetry,'migration_log':migration_log,'last_ai_ts':max(float(remote.get('last_ai_ts',0)),float(local.get('last_ai_ts',0))),'regional_cursor':int(local.get('regional_cursor',remote.get('regional_cursor',0)) or 0),'regional_cycle':int(local.get('regional_cycle',remote.get('regional_cycle',0)) or 0)}
           payload=json.dumps(merged,ensure_ascii=False,separators=(',',':'))
           if len(payload.encode('utf-8')) >= 90_000_000: raise SystemExit('Refusing to persist state above 90 MB')

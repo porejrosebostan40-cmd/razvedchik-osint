@@ -58,3 +58,17 @@ def merge_decisions(remote_decisions, local_decisions, limit=80):
             return 0.0
 
     return sorted(merged.values(), key=sort_key)[-max(1, int(limit)):]
+
+
+
+def merge_migration_log(remote_log, local_log, limit=100):
+    """Deduplicate migration audit entries by canonical JSON while preserving order."""
+    import json
+
+    unique = {}
+    for entry in list(remote_log or []) + list(local_log or []):
+        if not isinstance(entry, dict):
+            continue
+        key = json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        unique[key] = entry
+    return list(unique.values())[-max(1, int(limit)):]

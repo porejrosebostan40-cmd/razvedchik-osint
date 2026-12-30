@@ -1,4 +1,4 @@
-from riskwatch.state_merge import merge_events, merge_decisions
+from riskwatch.state_merge import merge_events, merge_decisions, merge_migration_log
 
 
 def test_merge_events_preserves_remote_publication_metadata_when_local_is_null():
@@ -75,3 +75,15 @@ def test_merge_decisions_uses_full_record_when_timestamp_is_missing():
     b = {"reason": "second"}
 
     assert merge_decisions([a, a], [b]) == [a, b]
+
+
+
+def test_merge_migration_log_deduplicates_repeated_audit_entries():
+    migrated = {
+        "migration": "riskwatch_integrity_p0",
+        "old_regional_cursor": 750,
+        "new_regional_cursor": 0,
+    }
+    later = {"migration": "second_migration", "old_regional_cursor": 0, "new_regional_cursor": 5}
+
+    assert merge_migration_log([migrated], [migrated, later]) == [migrated, later]
