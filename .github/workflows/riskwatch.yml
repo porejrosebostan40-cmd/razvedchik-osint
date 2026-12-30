@@ -126,15 +126,14 @@ jobs:
               return {k:f[k] for k in keep if k in f}
           remote=json.loads(Path('riskwatch_state.json').read_text(encoding='utf-8'))
           local=json.loads(Path('/tmp/riskwatch_state.local.json').read_text(encoding='utf-8'))
-          from riskwatch.state_merge import merge_events
+          from riskwatch.state_merge import merge_events, merge_decisions
           events=merge_events(remote.get('events',{}), local.get('events',{}))
           cleaned=[]
           for k,v in events.items():
               c=compact_event(v)
               if c is not None: cleaned.append((k,c))
           events=dict(sorted(cleaned,key=lambda kv:kv[1].get('ts',0))[-500:])
-          decisions=remote.get('decisions',[])+local.get('decisions',[])
-          decisions=sorted(decisions,key=lambda x:x.get('ts',0))[-80:]
+          decisions=merge_decisions(remote.get('decisions',[]), local.get('decisions',[]), limit=80)
           decisions=[compact_decision(x) for x in decisions]
           forecasts={}
           for item in remote.get('forecasts',[])+local.get('forecasts',[]):

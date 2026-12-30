@@ -46,3 +46,32 @@ def test_merge_events_accepts_new_local_metadata_and_keeps_remote_only_fields():
 def test_merge_events_handles_missing_or_malformed_collections():
     assert merge_events(None, {"a": {"title": "local"}}) == {"a": {"title": "local"}}
     assert merge_events({"a": {"title": "remote"}}, None) == {"a": {"title": "remote"}}
+
+
+
+def test_merge_decisions_deduplicates_repeated_history_and_keeps_new_main_record():
+    shared = {"ts": 100.0, "analysis_provider": "fallback", "reason": "same decision"}
+    branch_only = {"ts": 90.0, "analysis_provider": "fallback", "reason": "older branch decision"}
+    main_only = {"ts": 110.0, "analysis_provider": "fallback", "reason": "new main decision"}
+
+    merged = merge_decisions(
+        [shared] * 40 + [main_only],
+        [branch_only] + [shared] * 40,
+        limit=80,
+    )
+
+    assert merged == [branch_only, shared, main_only]
+
+
+def test_merge_decisions_prefers_local_record_for_same_timestamp():
+    remote = {"ts": 100.0, "reason": "remote"}
+    local = {"ts": 100.0, "reason": "local current run"}
+
+    assert merge_decisions([remote], [local]) == [local]
+
+
+def test_merge_decisions_uses_full_record_when_timestamp_is_missing():
+    a = {"reason": "first"}
+    b = {"reason": "second"}
+
+    assert merge_decisions([a, a], [b]) == [a, b]

@@ -33,3 +33,28 @@ def merge_events(remote_events, local_events):
         else:
             merged[event_id] = local_event
     return merged
+
+
+
+def merge_decisions(remote_decisions, local_decisions, limit=80):
+    """Deduplicate decision history by timestamp; prefer the current local snapshot."""
+    import json
+
+    merged = {}
+    for decision in list(remote_decisions or []) + list(local_decisions or []):
+        if not isinstance(decision, dict):
+            continue
+        timestamp = decision.get("ts")
+        if timestamp is None:
+            key = ("record", json.dumps(decision, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        else:
+            key = ("ts", str(timestamp))
+        merged[key] = decision
+
+    def sort_key(decision):
+        try:
+            return float(decision.get("ts", 0) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    return sorted(merged.values(), key=sort_key)[-max(1, int(limit)):]
