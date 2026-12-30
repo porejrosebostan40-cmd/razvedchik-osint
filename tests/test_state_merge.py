@@ -1,4 +1,4 @@
-from riskwatch.state_merge import merge_events
+from riskwatch.state_merge import merge_events, merge_decisions
 
 
 def test_merge_events_preserves_remote_publication_metadata_when_local_is_null():
