@@ -259,3 +259,45 @@ RiskWatch должен разделять:
 
 ### 10.3. Текущее состояние на момент фиксации
 Run №10 (ID `52674314435`) был запущен на HEAD `8676d1ecd1eb95fb1fed3f623433a94aa9c655b7`. Последняя проверка показывала run/job `in_progress`, шаг `Run isolated network smoke` выполнялся, артефакты ещё не опубликованы. Это не является ни успешным, ни неуспешным результатом smoke. До финального статуса и проверки артефактов выводы о live smoke запрещены.
+
+
+## 11. Результат Run №10 и аудит двух коммитов main (30.12.2026)
+
+### 11.1. Run №10: фактический результат
+- Run ID: `52674314435`; job ID: `163012819365`; conclusion: `success`; smoke-step и upload-step завершились успешно.
+- Запуск выполнен на кодовом HEAD `8676d1ecd1eb95fb1fed3f623433a94aa9c655b7`.
+- Artifact ID `18209336550`, архив `riskwatch-isolated-live-smoke.zip`.
+- В архиве фактически два файла: `riskwatch_latest.json` и `riskwatch_smoke.stderr.log`. Отдельного `smoke_report.json` нет: workflow загружает только эти два пути. Поле `smoke_test` со сводкой и checks находится внутри `riskwatch_latest.json`.
+- `smoke_test.passed=true`; все 12 записанных checks имеют значение true.
+- Исходный state не изменился: SHA-256 до/после совпадает (`94297f226fc6aa219fb172f6d9872cbc82c9cbea07fb35c79dcbaa5fd6aa2ec6`). `RISKWATCH_STATE` и `RISKWATCH_DB` были направлены на временную копию.
+- Временная миграция: `applied=true`, `forecasts_marked_unverified=200`, cursor `750 → 0`. Это миграция только временной копии, не production state.
+- Живой retrieval: 5 уникальных регионов (Адыгея, Алтай, Алтайский край, Амурская область, Архангельская область); cursor `0 → 5`; 20 запросов сгенерировано и выполнено; `queries_failed=0`, `network_requests_failed=0`; 200 raw results, 120 после URL/site фильтров, 73 после fallback-фильтра, 66 новых событий, 30 датированных target-событий в текущем батче.
+- 28 новых или ранее недатированных событий получили `published_ts`/`published`; в JSON представлены 10 примеров. Однако extractor не сохраняет provenance даты: `dates.py` сначала проверяет уже имеющиеся поля, текст snippet/title и URL, и только затем загружает HTML. Поэтому smoke доказывает заполнение публикационных полей на живой выдаче, но не показывает, сколько дат извлечено именно из HTML metadata/JSON-LD/time.
+- Forecasts: `200 → 200`; прироста нет. В решении `analysis_provider=not_called`, `analytical_status=NOT_ATTEMPTED`, probability/model_probability/risk/model_risk равны null, confidence равен 0. Это ожидаемо при очищенных AI keys и `RESERVATION_OK=false`.
+- Telegram был отключён намеренно; `telegram_delivery.sent=false`, `error=not_attempted`. Доставка Telegram этим smoke не проверялась.
+- stderr содержит 71 строку. Сетевых REQUEST_EXCEPTION и Traceback не обнаружено. Зафиксированы 10 fallback-веток `filter_events` из-за отключённого AI. Логгер затеняет переменную исключения переменной события в цикле и печатает `EXCEPTION=dict` с содержимым события вместо фактического типа/текста ошибки; диагностику нужно исправить.
+- Smoke не проверяет релевантность 28 датированных материалов и не подтверждает качество AI-анализа. В samples есть справочные страницы и публикации, которые сами по себе не доказывают мобилизацию заключённых. Метрики pattern/evidence относятся к накопленной истории, а не являются вероятностью события.
+
+### 11.2. Сравнение main и рабочей ветки
+На момент проверки:
+- `main` HEAD: `6187e8684e1006f6a2bc3d56cb8136fd3822ff26`;
+- рабочая ветка после документационных фиксаций: `be83ef40e5f124cb73f398b466339111626501c6`;
+- state blob SHA: main `0a2a29eff0049f600e6c6aa0c820d2580ce01088`, branch `43f54ff70f0421096946a3d7f45bea3ba7a50d21`.
+
+Два bot-коммита:
+1. `5e50116552f6f7087ddd6a9ab6627ecc8e8689ba` (`reserve riskwatch AI attempt`) меняет только `last_ai_ts` в state.
+2. `6187e8684e1006f6a2bc3d56cb8136fd3822ff26` (`update riskwatch state`) меняет `riskwatch_latest.json` и state. В events нет ни добавленных, ни удалённых, ни изменённых записей: обе версии содержат одинаковые 500 событий. Cursor остаётся 750, cycle — 0.
+
+State delta второго коммита:
+- Decisions: массив остаётся 80 записей; одна старая запись вытеснена, одна новая fallback-запись добавлена. Содержимое 79 записей сохранено. В истории 80 решений только 7 уникальных значений `ts` (73 повторения); старый `_throttled_decision` возвращает предыдущую запись с прежним `ts`, а `Store.save_decision({"ts": time.time(), **d})` позволяет старому `ts` перезаписать новый.
+- Forecasts: массив остаётся 200 записей; одна старая запись вытеснена, одна новая добавлена; 199 идентификаторов совпадают. Одна существующая запись изменилась с `resolved=false/outcome=null` на `resolved=true/outcome=0`.
+- Новая запись прогноза относится к fallback-решению; у forecast отсутствует provenance provider, а в соответствующем `riskwatch_latest.json` указаны `analysis_provider=fallback`, `analytical_status=FAILED_AI`, `hallucination_guard=fallback_no_claim_without_evidence`, OpenAI 429 `credit_balance_exhausted`, но при этом `probability=10.3` и `risk=10`. Это конкретный пример дефекта, который исправленная ветка закрывает AI gate.
+- Все 500 событий main не содержат `published_ts`, `published` или `date`. Старый `forecast.py` использует `ts` как fallback timestamp и закрывает отрицательный исход без Coverage Gate; изменение прогноза на `outcome=0` согласуется с этим дефектным путём. Исправленная ветка использует только publication fields и требует достаточного Coverage Gate.
+- В `riskwatch_latest.json` main calibration reports `resolved=193`, тогда как persisted state содержит 192 resolved forecasts. Старый код имеет `MAX_FORECASTS=1000`, а workflow сохраняет только последние 200; отчёт и persisted slice расходятся. В рабочей ветке лимит централизован и calibration рассчитывается на том же срезе, который сохраняется.
+
+### 11.3. Риски слияния и оставшиеся P0-задачи
+- Два коммита main не содержат новых событий для переноса: event maps совпадают полностью. Нужно сохранить актуальный `last_ai_ts` из main, а state мигрировать на копии с последующим контролируемым применением; smoke уже подтвердил, что migration на копии маркирует все 200 старых forecasts как unverified и сбрасывает cursor 750 → 0.
+- В рабочем workflow state-merge используется `events={**remote.get('events',{}), **local.get('events',{})}`; локальная копия перезаписывает remote при одинаковом event ID. Если remote содержит более свежие `published_ts`/metadata, а local устарела, возможна потеря обогащённых полей. До PR заменить это на field-aware merge, сохраняющий непустые/более полные метаданные и исходное время обнаружения.
+- Для полной приёмки нужно: добавить отдельный `smoke_report.json` либо формально закрепить, что `smoke_test` внутри latest JSON является единственным отчётом; усилить checks точными условиями `queries_executed == 20`, `queries_failed == 0`, `network_requests_failed == 0`; записывать provenance публикационной даты; исправить затенение exception variable в `filter_events`; исправить merge precedence событий.
+- AI/OpenAI и Telegram не проверялись Run №10 по замыслу. Их проверка остаётся отдельным этапом после согласованного merge и контролируемой миграции.
+- Run №10 прошёл сетевой/isolation smoke, но это не означает полной приёмки P0 или подтверждения аналитической надёжности сценария. PR/merge не выполнялись; production state и workflow не изменялись.
