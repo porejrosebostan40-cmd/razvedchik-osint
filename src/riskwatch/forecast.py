@@ -219,6 +219,7 @@ def _coverage_is_sufficient(snapshots, start_ts, end_ts, expected_regions=None):
         and queries_generated > 0
         and queries_executed == queries_generated
         and queries_failed == 0
+        and all(int(s.get("network_requests_failed", 0) or 0) == 0 for s in relevant)
         and dated_events_found > 0
     )
 
