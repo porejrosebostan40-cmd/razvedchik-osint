@@ -52,3 +52,22 @@ def test_semantics_keeps_fsin_context_from_being_a_root_by_itself():
     from riskwatch.semantics import safe_root_event
     e = {"url": "https://fsin.gov.ru/a", "title": "ФСИН: заключенные прошли медицинский осмотр", "snippet": "подготовка документов"}
     assert not safe_root_event(e)
+
+
+
+def test_filter_events_logs_original_exception_not_event(monkeypatch, capsys):
+    import riskwatch.ai as ai
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("model backend unavailable")
+
+    monkeypatch.setattr(ai, "_call_openai", fail)
+    monkeypatch.setattr(ai, "has_target", lambda event: True)
+    events = [{"url": "https://example.org/a", "title": "test", "snippet": ""}]
+
+    result = ai.filter_events(events)
+    stderr = capsys.readouterr().err
+
+    assert result == events
+    assert "EXCEPTION=RuntimeError: model backend unavailable" in stderr
+    assert "EXCEPTION=dict" not in stderr

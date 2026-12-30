@@ -105,7 +105,7 @@ jobs:
               return bool(d) and d not in SEARCH_ENGINES and not any(d.endswith('.'+x) for x in SEARCH_ENGINES)
           def compact_event(e):
               if not valid_event(e): return None
-              keep=('url','title','snippet','source','query','region','kind','ts','discovered_ts','published_ts','published','date')
+              keep=('url','title','snippet','source','query','region','kind','ts','discovered_ts','published_ts','published','published_source','date')
               out={k:e[k] for k in keep if k in e}
               if isinstance(out.get('snippet'),str): out['snippet']=out['snippet'][:700]
               if isinstance(out.get('title'),str): out['title']=out['title'][:500]
@@ -126,7 +126,8 @@ jobs:
               return {k:f[k] for k in keep if k in f}
           remote=json.loads(Path('riskwatch_state.json').read_text(encoding='utf-8'))
           local=json.loads(Path('/tmp/riskwatch_state.local.json').read_text(encoding='utf-8'))
-          events={**remote.get('events',{}), **local.get('events',{})}
+          from riskwatch.state_merge import merge_events
+          events=merge_events(remote.get('events',{}), local.get('events',{}))
           cleaned=[]
           for k,v in events.items():
               c=compact_event(v)

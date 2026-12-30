@@ -21,6 +21,7 @@ def test_extract_article_published_time_meta(monkeypatch):
     result = extract_publication_date({"url": "https://example.org/story", "title": "Осужденные"}, now=NOW)
     assert result["published_ts"] == datetime(2026, 12, 15, 7, 30, tzinfo=timezone.utc).timestamp()
     assert result["published"].startswith("2026-12-15T07:30:00")
+    assert result["published_source"] == "html_meta"
 
 
 def test_extract_jsonld_date_published_and_ignore_modified(monkeypatch):
@@ -34,6 +35,7 @@ def test_extract_jsonld_date_published_and_ignore_modified(monkeypatch):
     monkeypatch.setattr("riskwatch.dates.requests.get", lambda *a, **k: Response())
     result = extract_publication_date({"url": "https://example.org/story"}, now=NOW)
     assert result["published_ts"] == datetime(2026, 12, 14, 9, tzinfo=timezone.utc).timestamp()
+    assert result["published_source"] == "json_ld"
 
 
 def test_date_modified_alone_is_not_publication_date(monkeypatch):
@@ -44,7 +46,7 @@ def test_date_modified_alone_is_not_publication_date(monkeypatch):
         def iter_content(self, size): yield html.encode()
     monkeypatch.setattr("riskwatch.dates.requests.get", lambda *a, **k: Response())
     result = extract_publication_date({"url": "https://example.org/story", "discovered_ts": 123}, now=NOW)
-    assert result == {"published_ts": None, "published": None}
+    assert result == {"published_ts": None, "published": None, "published_source": None}
 
 
 def test_extract_time_datetime(monkeypatch):
@@ -56,6 +58,7 @@ def test_extract_time_datetime(monkeypatch):
     monkeypatch.setattr("riskwatch.dates.requests.get", lambda *a, **k: Response())
     result = extract_publication_date({"url": "https://example.org/story"}, now=NOW)
     assert result["published_ts"] == datetime(2026, 12, 13, 8, 15, tzinfo=timezone.utc).timestamp()
+    assert result["published_source"] == "time_tag"
 
 
 def test_extract_russian_snippet_date_without_http():
@@ -64,18 +67,22 @@ def test_extract_russian_snippet_date_without_http():
         now=NOW, fetch_page=False,
     )
     assert result["published_ts"] == datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp()
+    assert result["published_source"] == "snippet"
 
 
 def test_extract_numeric_and_iso_snippet_dates():
     numeric = extract_publication_date({"snippet": "15.12.2026"}, now=NOW, fetch_page=False)
     iso = extract_publication_date({"snippet": "Дата: 2026-12-16"}, now=NOW, fetch_page=False)
     assert numeric["published_ts"] == datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp()
+    assert numeric["published_source"] == "snippet"
     assert iso["published_ts"] == datetime(2026, 12, 16, tzinfo=timezone.utc).timestamp()
+    assert iso["published_source"] == "snippet"
 
 
 def test_extract_url_date_without_http():
     result = extract_publication_date({"url": "https://example.org/news/2026/12/12/story"}, now=NOW, fetch_page=False)
     assert result["published_ts"] == datetime(2026, 12, 12, tzinfo=timezone.utc).timestamp()
+    assert result["published_source"] == "url"
 
 
 def test_invalid_and_future_dates_are_rejected_without_discovery_fallback():
@@ -85,13 +92,14 @@ def test_invalid_and_future_dates_are_rejected_without_discovery_fallback():
     future = extract_publication_date(
         {"snippet": "31.12.2026", "discovered_ts": 123}, now=NOW, fetch_page=False,
     )
-    assert invalid == {"published_ts": None, "published": None}
-    assert future == {"published_ts": None, "published": None}
+    assert invalid == {"published_ts": None, "published": None, "published_source": None}
+    assert future == {"published_ts": None, "published": None, "published_source": None}
 
 
 def test_existing_published_date_is_normalized():
     result = extract_publication_date({"published": "2026-12-10T12:00:00+03:00"}, now=NOW, fetch_page=False)
     assert result["published_ts"] == datetime(2026, 12, 10, 9, tzinfo=timezone.utc).timestamp()
+    assert result["published_source"] == "existing"
 
 
 def test_duckduckgo_redirect_is_unwrapped():

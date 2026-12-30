@@ -50,7 +50,7 @@ class Store:
             else:
                 existing = self.data["events"][eid]
                 existing.setdefault("discovered_ts", existing.get("ts", time.time()))
-                for key in ("published_ts", "published", "date", "source", "snippet", "region", "kind", "query"):
+                for key in ("published_ts", "published", "published_source", "date", "source", "snippet", "region", "kind", "query"):
                     if not existing.get(key) and e.get(key):
                         existing[key] = e[key]
         if len(self.data["events"]) > MAX_EVENTS:

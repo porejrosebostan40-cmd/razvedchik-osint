@@ -90,6 +90,7 @@ def _walk_jsonld(value):
 
 
 def _from_html(html, now=None):
+    """Return (timestamp, source) for the first validated HTML publication date."""
     soup = BeautifulSoup(html, "html.parser")
     selectors = (
         'meta[property="article:published_time"]',
@@ -102,7 +103,7 @@ def _from_html(html, now=None):
         if node:
             ts = _validated(node.get("content") or node.get("datetime"), now)
             if ts:
-                return ts
+                return ts, "html_meta"
     for node in soup.select('script[type="application/ld+json"]'):
         try:
             payload = json.loads(node.string or node.get_text())
@@ -111,24 +112,37 @@ def _from_html(html, now=None):
         for value in _walk_jsonld(payload):
             ts = _validated(value, now)
             if ts:
-                return ts
+                return ts, "json_ld"
     for node in soup.select("time[datetime]"):
         ts = _validated(node.get("datetime"), now)
         if ts:
-            return ts
-    return None
+            return ts, "time_tag"
+    return None, None
+
+
+def _date_result(ts, source):
+    if not ts:
+        return {"published_ts": None, "published": None, "published_source": None}
+    return {
+        "published_ts": ts,
+        "published": datetime.fromtimestamp(ts, timezone.utc).isoformat(),
+        "published_source": source,
+    }
 
 
 def extract_publication_date(event, now=None, fetch_page=True, timeout=6):
-    """Return confirmed publication fields; never substitute discovery time."""
+    """Return confirmed publication fields and provenance; never substitute discovery time."""
     event = event or {}
     for candidate in (event.get("published_ts"), event.get("published"), event.get("date")):
         ts = _validated(candidate, now)
         if ts:
-            return {"published_ts": ts, "published": datetime.fromtimestamp(ts, timezone.utc).isoformat()}
+            return _date_result(ts, event.get("published_source") or "existing")
     ts = _from_text(event.get("snippet", ""), now) or _from_text(event.get("title", ""), now)
+    source = "snippet" if ts else None
     if not ts:
         ts = _from_url(event.get("url", ""), now)
+        if ts:
+            source = "url"
     if not ts and fetch_page:
         url = str(event.get("url", ""))
         parsed = urlparse(url)
@@ -148,9 +162,7 @@ def extract_publication_date(event, now=None, fetch_page=True, timeout=6):
                         break
                 encoding = response.encoding or "utf-8"
                 html = b"".join(chunks).decode(encoding, errors="replace")
-                ts = _from_html(html, now)
+                ts, source = _from_html(html, now)
             except (requests.RequestException, UnicodeError, LookupError):
-                ts = None
-    if not ts:
-        return {"published_ts": None, "published": None}
-    return {"published_ts": ts, "published": datetime.fromtimestamp(ts, timezone.utc).isoformat()}
+                ts, source = None, None
+    return _date_result(ts, source)

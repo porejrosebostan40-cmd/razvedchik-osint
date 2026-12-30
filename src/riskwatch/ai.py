@@ -322,23 +322,23 @@ def filter_events(events: list, scenario: str = SCENARIO_ID) -> list:
                 "relevant_len": len(relevant) if isinstance(relevant, list) else None,
                 "passed": passed,
             })
-        except Exception as e:
+        except Exception as exc:
             fallback_passed = 0
-            for e in batch:
-                if has_target(e):
-                    filtered.append(e)
+            for event in batch:
+                if has_target(event):
+                    filtered.append(event)
                     fallback_passed += 1
+            error_text = f"{type(exc).__name__}: {str(exc).replace(chr(10), ' ')[:400]}"
             print(
                 f"DEBUG filter_events: batch={i // BATCH + 1} size={len(batch)} "
-                f"EXCEPTION={type(e).__name__}: {str(e).replace(chr(10), ' ')[:400]} "
-                f"fallback_passed={fallback_passed}",
+                f"EXCEPTION={error_text} fallback_passed={fallback_passed}",
                 file=sys.stderr,
                 flush=True,
             )
             debug_batches.append({
                 "batch": i // BATCH + 1,
                 "size": len(batch),
-                "exception": f"{type(e).__name__}: {str(e).replace(chr(10), ' ')[:400]}",
+                "exception": error_text,
                 "fallback_passed": fallback_passed,
             })
 
