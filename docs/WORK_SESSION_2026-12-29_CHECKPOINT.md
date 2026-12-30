@@ -315,3 +315,20 @@ State delta второго коммита:
 ## Дополнение: smoke-отчёт и provenance дат (2026-12-30)
 
 В smoke runner добавлена запись published_source в примеры дат и подсчёт распределения источников (html_meta, json_ld, time_tag, snippet, url, existing). Добавлена отдельная компактная сводка smoke_report.json; workflow загружает её вместе с riskwatch_latest.json и riskwatch_smoke.stderr.log. Отдельный smoke run на новом HEAD обязателен для проверки этой комплектации и происхождения дат.
+
+
+## Итог синхронизации, миграции и post-migration smoke (2026-12-30)
+
+- Ветка синхронизирована с main merge-коммитом 3572ebf02fbce21b7e63de49ec7a1b898b061021. Родители: прежний branch HEAD 910e94010ba21962b9e5514cd6d8de4ca820f007 и main 6187e8684e1006f6a2bc3d56cb8136fd3822ff26. Main не изменялся.
+- Все 500 событий совпадали между main и веткой.
+- В state было 80 записей decisions, но только 7 уникальных полных записей в каждой версии. После объединения и дедупликации сохранено 8 уникальных решений: шесть общих, одно старое только из ветки и одно новое только из main.
+- Forecasts объединены по forecast_id: 201 уникальная запись. Сохранены один прогноз только из ветки, один новый прогноз только из main и обновлённый legacy outcome из main.
+- last_ai_ts сохранён из main: 1798586372.0188842.
+- Фактический запуск scripts/migrate_state.py --apply через GitHub Actions: Run 52678203656. Мигрировано 201 forecast; все помечены legacy_unverified=true и analysis_provider=unknown_legacy; regional_cursor 750 -> 0; regional_cycle=0. Резервная копия исходного merged state опубликована артефактом riskwatch-state-migration (artifact 18210732610).
+- Тест test_migration_real_repository_state_on_temp_copy адаптирован к фактическому объединённому количеству 201 и проверяет сохранение числа прогнозов, last_ai_ts, событий и нулевую калибровочную историю.
+- CI на HEAD e322daf2d2272f06afe0910891bef8543e9186b2: 141 passed.
+- Post-migration isolated live smoke Run 52678534882 завершился success; artifact 18211316777 содержит все три файла: riskwatch_latest.json, smoke_report.json, riskwatch_smoke.stderr.log.
+- Post-migration smoke: source_state_unchanged=true; cursor 0 -> 5; 5 уникальных регионов; 20/20 запросов; queries_failed=0; network_requests_failed=0; 62 новых события; 21 событие с датой публикации и source provenance; forecasts 201 -> 201; calibration.resolved=0, calibration_status=insufficient_history; AI not_called, probability/risk null, confidence=0; Telegram not_attempted.
+- Источники дат в post-migration smoke: html_meta=7, json_ld=6, snippet=6, time_tag=1, url=1.
+- Временный migration mode удалён из riskwatch-smoke.yml; сам файл оставлен как smoke-only workflow с загрузкой трёх артефактов. Временный .github/workflows/migrate-state.yml удалён. Резервная копия не добавлялась в git.
+- Активный OpenAI-контур и фактическая Telegram-доставка ещё не проверялись: это следующий этап после согласованного PR/merge и первого штатного запуска.
