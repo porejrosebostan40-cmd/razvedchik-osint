@@ -3,8 +3,9 @@ import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
+from .config import SETTINGS, REGIONS
 
-SCENARIO_ID = "prisoner_mobilization"
+SCENARIO_ID = SETTINGS.scenario_id
 STAGES = {
     0: ("baseline", ()),
     1: ("legal_or_policy_signal", ("закон", "указ", "постановлен", "приказ", "норматив", "поправк", "правил", "порядок", "изменен", "изменён")),
@@ -96,13 +97,20 @@ def _stage(e, context=None):
 
 
 def _timestamp(e):
-    for key in ("published_ts", "published", "date", "ts"):
+    for key in ("published_ts", "published", "date"):
         value = e.get(key)
         if isinstance(value, (int, float)):
             return float(value)
         if isinstance(value, str):
             try:
-                return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+                return float(value)
+            except ValueError:
+                pass
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                return parsed.timestamp()
             except ValueError:
                 pass
     return 0.0
@@ -175,7 +183,7 @@ def forecast_record(forecast, probability, now=None, evidence_ids=None, calibrat
     ids = list(evidence_ids or [])
     fp = _target_fingerprint(forecast.get("_events", []), horizon) if forecast.get("_events") else hashlib.sha256((SCENARIO_ID + "|" + horizon + "|" + ",".join(sorted(ids))).encode()).hexdigest()[:16]
     raw = max(0, min(100, int(probability)))
-    issued = raw if calibrated_probability is None else max(0, min(100, float(calibrated_probability)))
+    issued = None if calibrated_probability is None else max(0, min(100, float(calibrated_probability)))
     return {"forecast_id": fp + "-" + str(int(now)), "scenario_id": SCENARIO_ID, "created_ts": now, "horizon": horizon, "deadline_ts": _deadline(now, horizon), "target": SCENARIO_ID, "predicted_stage": forecast.get("next_stage", "baseline"), "probability": raw, "raw_probability": raw, "issued_probability": issued, "structure_score": int(forecast.get("structure_score", 0)), "evidence_score": int(forecast.get("evidence_score", 0)), "evidence_ids": ids, "evidence_fingerprint": fp, "resolved": False, "outcome": None, "resolved_ts": None, "brier": None, "issued_brier": None}
 
 
@@ -193,20 +201,55 @@ def _root_outcome(events, start_ts=None, end_ts=None):
     return False
 
 
-def resolve_forecasts(records, events, now=None):
+def _published_events_in_window(events, start_ts, end_ts):
+    return [e for e in events if (ts := _timestamp(e)) and start_ts <= ts <= end_ts]
+
+
+def _coverage_is_sufficient(snapshots, start_ts, end_ts, expected_regions=None):
+    relevant = [s for s in snapshots if start_ts <= float(s.get("window_ts", 0) or 0) <= end_ts]
+    checked = {str(r).strip() for s in relevant for r in s.get("regions_checked", []) if str(r).strip()}
+    required_regions = set(REGIONS) if expected_regions is None else set(expected_regions)
+    queries_generated = sum(int(s.get("queries_generated", 0) or 0) for s in relevant)
+    queries_executed = sum(int(s.get("queries_executed", 0) or 0) for s in relevant)
+    queries_failed = sum(int(s.get("queries_failed", 0) or 0) for s in relevant)
+    dated_events_found = sum(int(s.get("dated_events_found", 0) or 0) for s in relevant)
+    return (
+        bool(relevant)
+        and required_regions.issubset(checked)
+        and queries_generated > 0
+        and queries_executed == queries_generated
+        and queries_failed == 0
+        and all(int(s.get("network_requests_failed", 0) or 0) == 0 for s in relevant)
+        and dated_events_found > 0
+    )
+
+
+def resolve_forecasts(records, events, telemetry_snapshots=None, now=None):
     now = float(now if now is not None else datetime.now(timezone.utc).timestamp())
+    telemetry_snapshots = list(telemetry_snapshots or [])
     out = []
-    for rec in records:
+    for original in records:
+        rec = dict(original)
         if rec.get("resolved") or now < float(rec.get("deadline_ts", 0)):
             out.append(rec)
             continue
         start = float(rec.get("created_ts", 0))
         deadline = float(rec.get("deadline_ts", now))
-        outcome = 1 if _root_outcome(events, start_ts=start, end_ts=deadline) else 0
-        rec = dict(rec)
-        raw = rec.get("raw_probability", rec.get("probability", 0))
-        issued = rec.get("issued_probability", raw)
-        rec.update({"resolved": True, "outcome": outcome, "resolved_ts": now, "brier": _brier(raw, outcome), "issued_brier": _brier(issued, outcome)})
+        window_events = [
+            event for event in _published_events_in_window(events, start, deadline)
+            if _has_target(event)
+        ]
+        if _root_outcome(window_events, start_ts=start, end_ts=deadline):
+            outcome, status = 1, "resolved_root_event"
+        elif _coverage_is_sufficient(telemetry_snapshots, start, deadline) and window_events and not any(_root_event(e) for e in window_events):
+            outcome, status = 0, "resolved_observed_no_root_event"
+        else:
+            outcome, status = None, "unresolved_insufficient_coverage"
+        rec.update({
+            "resolved": True, "outcome": outcome, "resolved_ts": now, "resolution_status": status,
+            "brier": _brier(rec.get("raw_probability", rec.get("probability", 0)), outcome) if outcome in (0, 1) else None,
+            "issued_brier": _brier(rec.get("issued_probability"), outcome) if outcome in (0, 1) and rec.get("issued_probability") is not None else None,
+        })
         out.append(rec)
     return out
 
@@ -216,7 +259,11 @@ def _brier(probability, outcome):
 
 
 def _resolved(records):
-    return [r for r in records if r.get("resolved") and r.get("outcome") is not None and r.get("scenario_id", SCENARIO_ID) == SCENARIO_ID]
+    return [r for r in records if r.get("resolved") and r.get("outcome") in (0, 1)
+            and r.get("scenario_id", SCENARIO_ID) == SCENARIO_ID
+            and r.get("analysis_provider") == "openai"
+            and r.get("analytical_status") == "OK"
+            and not r.get("legacy_unverified")]
 
 
 def calibrate_probability(raw_probability, records, horizon=None):
@@ -242,19 +289,29 @@ def calibration_summary(records):
     if not done:
         return {"resolved": 0, "brier": None, "issued_brier": None, "brier_skill_score": None, "issued_brier_skill_score": None, "calibration_status": "insufficient_history"}
     raw_brier = round(sum(float(r.get("brier", _brier(r.get("raw_probability", r.get("probability", 0)), r.get("outcome", 0)))) for r in done) / len(done), 6)
-    issued_brier = round(sum(float(r.get("issued_brier", _brier(r.get("issued_probability", r.get("raw_probability", 0)), r.get("outcome", 0)))) for r in done) / len(done), 6)
+    issued_done = [r for r in done if r.get("issued_probability") is not None]
+    issued_brier = (
+        round(sum(
+            float(r.get("issued_brier") if r.get("issued_brier") is not None
+                  else _brier(r.get("issued_probability"), r.get("outcome", 0)))
+            for r in issued_done
+        ) / len(issued_done), 6)
+        if issued_done else None
+    )
     base = sum(float(r.get("outcome", 0)) for r in done) / len(done)
     baseline = base * (1 - base)
+    issued_base = sum(float(r.get("outcome", 0)) for r in issued_done) / len(issued_done) if issued_done else 0
+    issued_baseline = issued_base * (1 - issued_base)
     raw_skill = round(1 - raw_brier / baseline, 6) if baseline else None
-    issued_skill = round(1 - issued_brier / baseline, 6) if baseline else None
+    issued_skill = round(1 - issued_brier / issued_baseline, 6) if issued_brier is not None and issued_baseline else None
     bins = defaultdict(list)
-    for r in done:
-        p = r.get("issued_probability", r.get("raw_probability", r.get("probability", 0)))
+    for r in issued_done:
+        p = r.get("issued_probability")
         bins[min(9, int(float(p)) // 10)].append(r.get("outcome", 0))
     cal = [{"range": f"{b*10}-{b*10+9}", "n": len(v), "empirical_rate": round(sum(v) / len(v) * 100, 1)} for b, v in sorted(bins.items())]
     n = len(done)
     status = "insufficient_history" if n < 30 else ("preliminary" if n < 100 else "measured")
-    return {"resolved": n, "base_rate": round(base * 100, 2), "brier": raw_brier, "issued_brier": issued_brier, "brier_skill_score": raw_skill, "issued_brier_skill_score": issued_skill, "calibration": cal, "calibration_status": status}
+    return {"resolved": n, "base_rate": round(base * 100, 2), "brier": raw_brier, "issued_brier": issued_brier, "issued_resolved": len(issued_done), "brier_skill_score": raw_skill, "issued_brier_skill_score": issued_skill, "calibration": cal, "calibration_status": status}
 
 
 def render_context(forecast, calibration=None):

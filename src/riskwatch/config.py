@@ -14,6 +14,11 @@ class Settings:
     request_timeout: int = int(os.getenv("REQUEST_TIMEOUT", "20"))
     db_path: str = os.getenv("RISKWATCH_DB", "riskwatch_state.json")
     alert_threshold: int = int(os.getenv("ALERT_THRESHOLD", "70"))
+    scenario_id: str = os.getenv("RISKWATCH_SCENARIO_ID", "prisoner_mobilization")
+    scenario_question: str = os.getenv("RISKWATCH_SCENARIO_QUESTION", "Будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе в период до 30 июня 2027 года?")
+    scenario_valid_until: str = os.getenv("RISKWATCH_SCENARIO_VALID_UNTIL", "2027-06-30")
+    regional_batch_size: int = max(1, int(os.getenv("RISKWATCH_REGIONAL_BATCH_SIZE", "5")))
+    max_forecasts: int = max(1, int(os.getenv("RISKWATCH_MAX_FORECASTS", "500")))
 SETTINGS = Settings()
 
 CORE_TERMS = (

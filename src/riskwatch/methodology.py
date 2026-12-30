@@ -4,7 +4,9 @@ This module is deliberately deterministic: it records the analytical method used
 RiskWatch rather than allowing each model call to invent its own research procedure.
 """
 
-SCENARIO_ID = "prisoner_mobilization"
+from .config import SETTINGS
+
+SCENARIO_ID = SETTINGS.scenario_id
 
 # Research order: primary state documents first; independent reporting is used to
 # corroborate and to reveal implementation that may not appear in central documents.
@@ -111,7 +113,7 @@ OUTPUT_RULES = (
 
 METHODOLOGY_TEXT = "\n".join((
     "ACCUMULATED RISKWATCH ANALYTICAL METHODOLOGY",
-    "ROOT SCENARIO: prisoner_mobilization",
+    f"ROOT SCENARIO: {SCENARIO_ID}",
     "SOURCE TIERS:", *[f"{k}: {', '.join(v)}" for k, v in SOURCE_TIERS.items()],
     "SOURCE RULES:", *[f"- {x}" for x in SOURCE_RULES],
     "STAGES:", *[f"{n}: {name} — {desc}" for n, name, desc in STAGES],

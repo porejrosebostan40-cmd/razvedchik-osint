@@ -1,9 +1,10 @@
 import hashlib, json, os, time
 from urllib.parse import urlparse
+from .config import SETTINGS
 
 MAX_EVENTS = 3000
 MAX_DECISIONS = 500
-MAX_FORECASTS = 1000
+MAX_FORECASTS = SETTINGS.max_forecasts
 AI_INTERVAL_SECONDS = 3600
 SEARCH_ENGINE_DOMAINS=('duckduckgo.com','bing.com','google.com','yandex.ru','yandex.com')
 
@@ -27,6 +28,7 @@ class Store:
         self.data.setdefault("last_ai_ts",0)
         self.data.setdefault("regional_cursor",0)
         self.data.setdefault("regional_cycle",0)
+        self.data.setdefault("telemetry",[])
 
     def get_meta(self,key,default=None):
         return self.data.get(key,default)
@@ -42,7 +44,15 @@ class Store:
                 continue
             eid=hashlib.sha256((e.get('url','')+'|'+e.get('title','')).encode()).hexdigest()
             if eid not in self.data["events"]:
-                self.data["events"][eid]={**e,"ts":time.time()}; n+=1
+                discovered_ts = time.time()
+                self.data["events"][eid] = {**e, "ts": discovered_ts, "discovered_ts": discovered_ts}
+                n += 1
+            else:
+                existing = self.data["events"][eid]
+                existing.setdefault("discovered_ts", existing.get("ts", time.time()))
+                for key in ("published_ts", "published", "published_source", "date", "source", "snippet", "region", "kind", "query"):
+                    if not existing.get(key) and e.get(key):
+                        existing[key] = e[key]
         if len(self.data["events"]) > MAX_EVENTS:
             keep=sorted(self.data["events"].items(),key=lambda kv:kv[1].get("ts",0))[-MAX_EVENTS:]
             self.data["events"]=dict(keep)
@@ -68,7 +78,20 @@ class Store:
         self._save()
 
     def forecasts(self):
+        original = self.data["forecasts"]
+        trimmed = original[-MAX_FORECASTS:]
+        if len(trimmed) != len(original):
+            self.data["forecasts"] = trimmed
+            self._save()
         return self.data["forecasts"]
+
+    def telemetry(self):
+        return list(self.data.get("telemetry", []))
+
+    def record_telemetry(self, snapshot):
+        self.data.setdefault("telemetry", []).append(dict(snapshot))
+        self.data["telemetry"] = self.data["telemetry"][-2000:]
+        self._save()
 
     def save_forecast(self,record):
         self.data["forecasts"].append({**record,"created_ts":record.get("created_ts",time.time())})

@@ -4,6 +4,8 @@ import os
 import requests
 from urllib.parse import quote_plus, urlparse, parse_qs, unquote
 from .config import SETTINGS
+from .dates import extract_publication_date
+from .semantics import has_target
 
 HEADERS={"User-Agent":"RiskWatch/1.0 (+public-source-monitoring)"}
 SEARCH_ENGINE_DOMAINS=("duckduckgo.com","bing.com","google.com","yandex.ru","yandex.com")
@@ -25,7 +27,9 @@ def _clean(url):
             value=parse_qs(p.query).get("u",[""])[0]
             if value.startswith("a1"):
                 try:
-                    return base64.b64decode(value[2:] + "===").decode("utf-8",errors="ignore") or url
+                    payload=value[2:]
+                    payload += "=" * (-len(payload) % 4)
+                    return base64.urlsafe_b64decode(payload).decode("utf-8",errors="ignore") or url
                 except Exception:
                     pass
             if value.startswith("http"):
@@ -116,7 +120,12 @@ def _extract_results(soup, source, targets, limit):
         else:
             sn=node.select_one(".b_caption p") if node else None
         if sn: snippet=sn.get_text(" ",strip=True)
-        out.append({"source":source,"url":_clean(a.get("href","")),"title":title,"snippet":snippet,"query":""})
+        item={"source":source,"url":_clean(a.get("href","")),"title":title,"snippet":snippet,"query":""}
+        if has_target(item):
+            item.update(extract_publication_date(item))
+        else:
+            item.update({"published_ts":None,"published":None})
+        out.append(item)
     print(
         f"DEBUG _extract_results source={source} raw={raw_results} "
         f"after_search={after_search_filter} after_site={after_site_filter} "
@@ -149,10 +158,11 @@ def search(query, limit=None):
     limit=limit or SETTINGS.max_results_per_query
     targets=_site_targets(query)
     endpoints=[("DuckDuckGo","https://html.duckduckgo.com/html/?q="+quote_plus(query)),("Bing","https://www.bing.com/search?q="+quote_plus(query))]
-    aggregate={"raw_results":0,"after_search_url_filter":0,"after_site_filter":0,"after_dedup":0}
+    aggregate={"raw_results":0,"after_search_url_filter":0,"after_site_filter":0,"after_dedup":0,"request_successes":0,"request_failures":0}
     for source,url in endpoints:
         try:
             r=requests.get(url,headers=HEADERS,timeout=SETTINGS.request_timeout); r.raise_for_status()
+            aggregate["request_successes"] += 1
             _write_raw_debug(source,query,r.text)
             soup=BeautifulSoup(r.text,"html.parser")
             out=_extract_results(soup,source,targets,limit)
@@ -168,6 +178,7 @@ def search(query, limit=None):
                 out.telemetry=aggregate
                 return out
         except requests.RequestException as e:
+            aggregate["request_failures"] += 1
             print(
                 f"DEBUG search source={source} REQUEST_EXCEPTION={type(e).__name__}: {str(e).replace(chr(10),' ')[:300]}",
                 file=__import__("sys").stderr,

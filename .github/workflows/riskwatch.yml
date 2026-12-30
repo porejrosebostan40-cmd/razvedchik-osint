@@ -4,8 +4,8 @@ on:
   schedule:
     - cron: '0 */6 * * *'
 concurrency:
-  group: riskwatch-main
-  cancel-in-progress: true
+  group: riskwatch-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -25,12 +25,14 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: test -n "$OPENAI_API_KEY"
-      - name: Sync main before reservation
+      - name: Sync current branch before reservation
         shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          git fetch origin main
-          git reset --hard origin/main
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
       - name: Prepare AI reservation
         env:
           RISKWATCH_STATE: riskwatch_state.json
@@ -48,7 +50,7 @@ jobs:
           git add riskwatch_state.json
           git commit -m 'chore: reserve riskwatch AI attempt'
           set +e
-          git push origin main
+          git push origin HEAD:"$GITHUB_REF_NAME"
           PUSH_STATUS=$?
           set -e
           if [ "$PUSH_STATUS" -eq 0 ]; then
@@ -57,13 +59,18 @@ jobs:
             exit 0
           fi
           echo 'Reservation rejected: another run updated main'
-          git fetch origin main
-          git reset --hard origin/main
+          git fetch origin "$GITHUB_REF_NAME"
+          git reset --hard "origin/$GITHUB_REF_NAME"
           exit 0
       - name: Run RiskWatch
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-5.6-luna
+          RISKWATCH_SCENARIO_ID: ${{ vars.RISKWATCH_SCENARIO_ID || 'prisoner_mobilization' }}
+          RISKWATCH_SCENARIO_QUESTION: ${{ vars.RISKWATCH_SCENARIO_QUESTION || 'Будут ли мужчин из мест лишения свободы, прежде всего из исправительных колоний, мобилизовывать/привлекать к военной службе в период до 30 июня 2027 года?' }}
+          RISKWATCH_SCENARIO_VALID_UNTIL: ${{ vars.RISKWATCH_SCENARIO_VALID_UNTIL || '2027-06-30' }}
+          RISKWATCH_REGIONAL_BATCH_SIZE: '5'
+          RISKWATCH_MAX_FORECASTS: '500'
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RISKWATCH_STATE: riskwatch_state.json
@@ -72,6 +79,8 @@ jobs:
         run: python -m riskwatch.cli > riskwatch_latest.json
       - name: Persist state safely
         shell: bash
+        env:
+          RISKWATCH_MAX_FORECASTS: '500'
         run: |
           set -euo pipefail
           cp riskwatch_state.json /tmp/riskwatch_state.local.json
@@ -79,13 +88,15 @@ jobs:
           git config user.name 'riskwatch-bot'
           git config user.email 'riskwatch-bot@users.noreply.github.com'
           for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard "origin/$GITHUB_REF_NAME"
             python - <<'PY'
           import json
+          import os
           from pathlib import Path
           from urllib.parse import urlparse
           SEARCH_ENGINES=('duckduckgo.com','bing.com','google.com','yandex.ru','yandex.com')
+          MAX_FORECASTS=max(1,int(os.getenv('RISKWATCH_MAX_FORECASTS','500')))
           def valid_event(e):
               try:
                   d=urlparse(str(e.get('url',''))).netloc.lower().split(':')[0].removeprefix('www.')
@@ -94,7 +105,7 @@ jobs:
               return bool(d) and d not in SEARCH_ENGINES and not any(d.endswith('.'+x) for x in SEARCH_ENGINES)
           def compact_event(e):
               if not valid_event(e): return None
-              keep=('url','title','snippet','source','query','region','kind','ts','published_ts','published','date')
+              keep=('url','title','snippet','source','query','region','kind','ts','discovered_ts','published_ts','published','published_source','date')
               out={k:e[k] for k in keep if k in e}
               if isinstance(out.get('snippet'),str): out['snippet']=out['snippet'][:700]
               if isinstance(out.get('title'),str): out['title']=out['title'][:500]
@@ -104,35 +115,35 @@ jobs:
               keep=('scenario_id','pattern_stage','pattern_stage_name','observed_stages','next_stage','next_event_horizon','independent_domains','source_families','regions_with_signals','negative_indicators','acceleration','structure_score','evidence_score','evidence_metrics','interpretation','evidence_chain','retrieval')
               return {k:p[k] for k in keep if k in p}
           def compact_decision(d):
-              keep=('ts','scenario_question','scenario_answer','probability','model_probability','probability_calibration','risk','model_risk','confidence','analysis_provider','reason','signals','missing_indicators','next_event','horizon','pattern','calibration','evidence_chain','analytical_status','hallucination_guard','usage')
+              keep=('ts','scenario_question','scenario_answer','probability','model_probability','probability_calibration','risk','model_risk','confidence','analysis_provider','model_name','reason','signals','missing_indicators','next_event','horizon','pattern','calibration','evidence_chain','analytical_status','hallucination_guard','usage','telegram_delivery')
               out={k:d[k] for k in keep if k in d}
               if 'pattern' in out: out['pattern']=compact_pattern(out['pattern'])
               if isinstance(out.get('signals'),list): out['signals']=out['signals'][:12]
               if isinstance(out.get('missing_indicators'),list): out['missing_indicators']=out['missing_indicators'][:12]
               return out
           def compact_forecast(f):
-              keep=('forecast_id','scenario_id','created_ts','horizon','deadline_ts','target','predicted_stage','probability','raw_probability','issued_probability','structure_score','evidence_score','evidence_ids','evidence_fingerprint','resolved','outcome','resolved_ts','brier','issued_brier')
+              keep=('forecast_id','scenario_id','created_ts','horizon','deadline_ts','target','predicted_stage','probability','raw_probability','issued_probability','structure_score','evidence_score','evidence_ids','evidence_fingerprint','resolved','outcome','resolved_ts','resolution_status','brier','issued_brier','analysis_provider','analytical_status','hallucination_guard','model_name','legacy_unverified')
               return {k:f[k] for k in keep if k in f}
           remote=json.loads(Path('riskwatch_state.json').read_text(encoding='utf-8'))
           local=json.loads(Path('/tmp/riskwatch_state.local.json').read_text(encoding='utf-8'))
-          events={**remote.get('events',{}), **local.get('events',{})}
+          from riskwatch.state_merge import merge_events, merge_decisions, merge_migration_log
+          events=merge_events(remote.get('events',{}), local.get('events',{}))
           cleaned=[]
           for k,v in events.items():
               c=compact_event(v)
               if c is not None: cleaned.append((k,c))
           events=dict(sorted(cleaned,key=lambda kv:kv[1].get('ts',0))[-500:])
-          decisions=remote.get('decisions',[])+local.get('decisions',[])
-          decisions=sorted(decisions,key=lambda x:x.get('ts',0))[-80:]
+          decisions=merge_decisions(remote.get('decisions',[]), local.get('decisions',[]), limit=80)
           decisions=[compact_decision(x) for x in decisions]
           forecasts={}
           for item in remote.get('forecasts',[])+local.get('forecasts',[]):
               forecasts[item.get('forecast_id',str(len(forecasts)))]=item
-          forecasts=sorted(forecasts.values(),key=lambda x:x.get('created_ts',0))[-200:]
+          forecasts=sorted(forecasts.values(),key=lambda x:x.get('created_ts',0))[-MAX_FORECASTS:]
           forecasts=[compact_forecast(x) for x in forecasts]
-          remote_progress=(int(remote.get('regional_cycle',0) or 0), int(remote.get('regional_cursor',0) or 0))
-          local_progress=(int(local.get('regional_cycle',0) or 0), int(local.get('regional_cursor',0) or 0))
-          progress=max(remote_progress,local_progress)
-          merged={'events':events,'decisions':decisions,'forecasts':forecasts,'last_ai_ts':max(float(remote.get('last_ai_ts',0)),float(local.get('last_ai_ts',0))),'regional_cursor':progress[1],'regional_cycle':progress[0]}
+          telemetry={str(x.get('window_ts')):x for x in remote.get('telemetry',[])+local.get('telemetry',[]) if isinstance(x,dict)}
+          telemetry=sorted(telemetry.values(),key=lambda x:x.get('window_ts',0))[-2000:]
+          migration_log=merge_migration_log(remote.get('migration_log',[]), local.get('migration_log',[]), limit=100)
+          merged={'events':events,'decisions':decisions,'forecasts':forecasts,'telemetry':telemetry,'migration_log':migration_log,'last_ai_ts':max(float(remote.get('last_ai_ts',0)),float(local.get('last_ai_ts',0))),'regional_cursor':int(local.get('regional_cursor',remote.get('regional_cursor',0)) or 0),'regional_cycle':int(local.get('regional_cycle',remote.get('regional_cycle',0)) or 0)}
           payload=json.dumps(merged,ensure_ascii=False,separators=(',',':'))
           if len(payload.encode('utf-8')) >= 90_000_000: raise SystemExit('Refusing to persist state above 90 MB')
           Path('riskwatch_state.json').write_text(payload,encoding='utf-8')
@@ -141,7 +152,7 @@ jobs:
             git add riskwatch_state.json riskwatch_latest.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'chore: update riskwatch state'
-            if git push; then exit 0; fi
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
             git reset --hard HEAD~1
           done
           echo 'Failed to persist state after 3 attempts' >&2
