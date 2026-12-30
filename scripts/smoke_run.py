@@ -39,6 +39,9 @@ def main():
 
         env = os.environ.copy()
         env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
+        # Store() currently reads RISKWATCH_STATE; config also exposes RISKWATCH_DB.
+        # Set both so the CLI and any config-based code use the same isolated copy.
+        env["RISKWATCH_STATE"] = str(state_copy)
         env["RISKWATCH_DB"] = str(state_copy)
         env["OPENAI_API_KEY"] = ""
         env["FREELLMAPI_API_KEY"] = ""
