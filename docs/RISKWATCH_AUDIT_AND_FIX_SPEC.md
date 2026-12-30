@@ -441,3 +441,18 @@ Run №10 подтвердил сетевой поиск и изоляцию в�
 ## Дополнительный P0-дефект: дублирование decisions
 
 В production workflow конкатенация remote и local decisions без дедупликации приводила к заполнению лимита 80 точными повторами. Перед синхронизацией state требуется нормализовать историю решений по ts (при отсутствии ts — по каноническому содержимому). Реализация вынесена в src/riskwatch/state_merge.py и покрыта tests/test_state_merge.py. Сырые повторы не являются отдельными аналитическими решениями и не должны увеличивать объём истории.
+
+
+## Результат P0 state sync и migration (2026-12-30)
+
+Синхронизация выполнена только в fix/riskwatch-integrity-p0, не в main. Merge-коммит 3572ebf02fbce21b7e63de49ec7a1b898b061021 имеет родителей branch HEAD 910e94010ba21962b9e5514cd6d8de4ca820f007 и main 6187e8684e1006f6a2bc3d56cb8136fd3822ff26.
+
+State merge:
+- 500 событий совпадают между обеими версиями;
+- decisions дедуплицированы по ts, 8 уникальных записей вместо 80 повторов;
+- 201 forecast объединён по forecast_id, без потери веточного и main-only записей;
+- last_ai_ts сохранён из main.
+
+Миграция scripts/migrate_state.py --apply выполнена GitHub Actions Run 52678203656 с backup. 201 прогноз помечен legacy_unverified и unknown_legacy; cursor 750 -> 0. Post-migration smoke Run 52678534882: все проверки прошли, 20/20 запросов, 5 уникальных регионов, 0 сетевых ошибок, cursor 0 -> 5, forecasts 201 -> 201, calibration.resolved=0, insufficient_history. В артефакте присутствуют riskwatch_latest.json, smoke_report.json и riskwatch_smoke.stderr.log.
+
+Active OpenAI analysis and Telegram delivery remain unverified until the first normal production run after PR/merge. Do not describe the first scenario as fully reliability-validated before those checks and several clean cycles.
