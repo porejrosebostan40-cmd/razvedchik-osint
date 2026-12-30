@@ -108,8 +108,12 @@ def main():
                 "forecasts_after": forecasts_after,
                 "new_events": len(new_events),
                 "new_events_or_enriched_with_published_ts": len(dated_new_events),
+                "publication_source_counts": {
+                    source: sum(1 for event in dated_new_events if event.get("published_source") == source)
+                    for source in sorted({str(event.get("published_source") or "unknown") for event in dated_new_events})
+                },
                 "publication_date_samples": [
-                    {k: event.get(k) for k in ("title", "url", "published", "published_ts")}
+                    {k: event.get(k) for k in ("title", "url", "published", "published_ts", "published_source")}
                     for event in dated_new_events[:10]
                 ],
                 "latest_telemetry": latest_telemetry,
@@ -119,6 +123,7 @@ def main():
                     "five_unique_regions_checked": len(unique_regions) == 5,
                     "queries_executed": int(latest_telemetry.get("queries_executed", 0) or 0) > 0,
                     "publication_dates_observed": len(dated_new_events) > 0,
+                    "publication_source_recorded": bool(dated_new_events) and all(bool(event.get("published_source")) for event in dated_new_events),
                     "probability_null": decision.get("probability") is None,
                     "risk_null": decision.get("risk") is None,
                     "model_probability_null": decision.get("model_probability") is None,
@@ -136,6 +141,19 @@ def main():
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    smoke_summary = {
+        "smoke_test": report["smoke_test"],
+        "analysis": {
+            key: report.get(key)
+            for key in ("scenario_id", "analysis_provider", "analytical_status", "probability",
+                        "model_probability", "risk", "model_risk", "confidence",
+                        "hallucination_guard", "telegram_delivery")
+        },
+        "publication_source_counts": report["smoke_test"].get("publication_source_counts", {}),
+    }
+    output.with_name("smoke_report.json").write_text(
+        json.dumps(smoke_summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(json.dumps(report["smoke_test"], ensure_ascii=False, indent=2))
     if not report["smoke_test"]["passed"]:
         raise SystemExit("Smoke-test did not satisfy all acceptance checks; inspect the JSON and stderr artifacts.")

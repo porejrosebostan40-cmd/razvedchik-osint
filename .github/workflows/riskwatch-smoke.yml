@@ -35,6 +35,7 @@ jobs:
           name: riskwatch-isolated-live-smoke
           path: |
             riskwatch_latest.json
+            smoke_report.json
             riskwatch_smoke.stderr.log
           if-no-files-found: warn
           retention-days: 7
