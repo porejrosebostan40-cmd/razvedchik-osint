@@ -16,7 +16,7 @@
   "reason": "AI HTTP failure: 429 {\n  \"error\": {\n    \"code\": \"credit_balance_exhausted\",\n    \"message\": \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.\",\n    \"param\": null,\n    \"type\": \"insufficient_quota\"\n  }\n}",
   "signals": [
     "pattern_stage=5",
-    "structure_score=55"
+    "structure_score=47"
   ],
   "missing_indicators": [
     "прямое решение о мобилизации/привлечении мужчин из ИК",
@@ -38,34 +38,34 @@
     ],
     "next_stage": "root_scenario",
     "next_event_horizon": "24-72h",
-    "independent_domains": 142,
-    "source_families": 142,
-    "regions_with_signals": 22,
-    "negative_indicators": 7,
-    "acceleration": 2.6,
-    "structure_score": 55,
+    "independent_domains": 153,
+    "source_families": 153,
+    "regions_with_signals": 27,
+    "negative_indicators": 8,
+    "acceleration": 1.3,
+    "structure_score": 47,
     "evidence_score": 75,
     "evidence_metrics": {
       "score": 75,
-      "target_events": 398,
-      "action_events": 184,
-      "independent_domains": 142,
-      "source_families": 142,
-      "primary_events": 36,
-      "negative_indicators": 7
+      "target_events": 470,
+      "action_events": 213,
+      "independent_domains": 153,
+      "source_families": 153,
+      "primary_events": 42,
+      "negative_indicators": 8
     },
     "interpretation": "ordered multi-stage chain is forming",
     "evidence_chain": {
       "version": 2,
       "metrics": {
-        "nodes": 398,
+        "nodes": 470,
         "edges": 40,
-        "source_families": 142,
-        "primary_nodes": 36,
+        "source_families": 153,
+        "primary_nodes": 42,
         "root_nodes": 3,
         "ordered_support_edges": 0,
-        "contradictions": 88,
-        "regions_with_signals": 22,
+        "contradictions": 133,
+        "regions_with_signals": 27,
         "chain_score": 40
       },
       "support_edges": [
@@ -155,16 +155,16 @@
         }
       ],
       "contradiction_edges": [],
-      "fingerprint": "dfaf8669b07fd944"
+      "fingerprint": "6069cf705f22da69"
     },
     "retrieval": {
       "regions_planned": 5,
       "regions_checked": [
-        "Донецкая Народная Республика",
-        "Еврейская автономная область",
-        "Забайкальский край",
-        "Запорожская область",
-        "Ивановская область"
+        "Ингушетия",
+        "Иркутская область",
+        "Кабардино-Балкария",
+        "Калининградская область",
+        "Калмыкия"
       ],
       "queries_generated": 20,
       "queries_executed": 20,
@@ -173,10 +173,10 @@
       "raw_results": 200,
       "after_search_url_filter": 120,
       "after_site_filter": 120,
-      "after_ai_filter": 64,
-      "events_added": 54,
-      "dated_events_found": 26,
-      "regional_cursor": 20,
+      "after_ai_filter": 81,
+      "events_added": 72,
+      "dated_events_found": 37,
+      "regional_cursor": 25,
       "regional_cycle": 0,
       "regional_batch_wrapped": false,
       "regional_collection_failed": false
@@ -193,14 +193,14 @@
   "evidence_chain": {
     "version": 2,
     "metrics": {
-      "nodes": 398,
+      "nodes": 470,
       "edges": 40,
-      "source_families": 142,
-      "primary_nodes": 36,
+      "source_families": 153,
+      "primary_nodes": 42,
       "root_nodes": 3,
       "ordered_support_edges": 0,
-      "contradictions": 88,
-      "regions_with_signals": 22,
+      "contradictions": 133,
+      "regions_with_signals": 27,
       "chain_score": 40
     },
     "support_edges": [
@@ -290,9 +290,9 @@
       }
     ],
     "contradiction_edges": [],
-    "fingerprint": "dfaf8669b07fd944"
+    "fingerprint": "6069cf705f22da69"
   },
-  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=142\nsource_families=142\nregions_with_signals=22\nacceleration=2.6\nstructure_score=55\nevidence_score=75\nevidence_metrics={'score': 75, 'target_events': 398, 'action_events': 184, 'independent_domains': 142, 'source_families': 142, 'primary_events': 36, 'negative_indicators': 7}\nnegative_indicators=7\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 398, 'edges': 40, 'source_families': 142, 'primary_nodes': 36, 'root_nodes': 3, 'ordered_support_edges': 0, 'contradictions': 88, 'regions_with_signals': 22, 'chain_score': 40}, 'support_edges': [{'from': 'df9fad9ef995843a', 'to': '48bb002634dba8f5', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '644132363c90b790', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'dd712f40ff5cb9fe', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'ed2dc2121c60bd3a', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '5edc41c404d3c830', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'dd0f73c8bd39e370', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'aedb4d7f372a77aa', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'f2815cbfb66d0795', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '881da7ed94f51f20', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '16137c45c96897be', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'd634eaaa4642bd07', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'd2f3a3e4546bcf8b', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}], 'contradiction_edges': [], 'fingerprint': 'dfaf8669b07fd944'}\nretrieval={'regions_planned': 5, 'regions_checked': ['Донецкая Народная Республика', 'Еврейская автономная область', 'Забайкальский край', 'Запорожская область', 'Ивановская область'], 'queries_generated': 20, 'queries_executed': 20, 'queries_failed': 0, 'network_requests_failed': 0, 'raw_results': 200, 'after_search_url_filter': 120, 'after_site_filter': 120, 'after_ai_filter': 64, 'events_added': 54, 'dated_events_found': 26, 'regional_cursor': 20, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 0, 'brier': None, 'issued_brier': None, 'brier_skill_score': None, 'issued_brier_skill_score': None, 'calibration_status': 'insufficient_history'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
+  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=153\nsource_families=153\nregions_with_signals=27\nacceleration=1.3\nstructure_score=47\nevidence_score=75\nevidence_metrics={'score': 75, 'target_events': 470, 'action_events': 213, 'independent_domains': 153, 'source_families': 153, 'primary_events': 42, 'negative_indicators': 8}\nnegative_indicators=8\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 470, 'edges': 40, 'source_families': 153, 'primary_nodes': 42, 'root_nodes': 3, 'ordered_support_edges': 0, 'contradictions': 133, 'regions_with_signals': 27, 'chain_score': 40}, 'support_edges': [{'from': 'df9fad9ef995843a', 'to': '48bb002634dba8f5', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '644132363c90b790', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'dd712f40ff5cb9fe', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'ed2dc2121c60bd3a', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '5edc41c404d3c830', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'dd0f73c8bd39e370', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'aedb4d7f372a77aa', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'f2815cbfb66d0795', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '881da7ed94f51f20', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': '16137c45c96897be', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'd634eaaa4642bd07', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': 'df9fad9ef995843a', 'to': 'd2f3a3e4546bcf8b', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}], 'contradiction_edges': [], 'fingerprint': '6069cf705f22da69'}\nretrieval={'regions_planned': 5, 'regions_checked': ['Ингушетия', 'Иркутская область', 'Кабардино-Балкария', 'Калининградская область', 'Калмыкия'], 'queries_generated': 20, 'queries_executed': 20, 'queries_failed': 0, 'network_requests_failed': 0, 'raw_results': 200, 'after_search_url_filter': 120, 'after_site_filter': 120, 'after_ai_filter': 81, 'events_added': 72, 'dated_events_found': 37, 'regional_cursor': 25, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 0, 'brier': None, 'issued_brier': None, 'brier_skill_score': None, 'issued_brier_skill_score': None, 'calibration_status': 'insufficient_history'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
   "analytical_status": "FAILED_AI",
   "hallucination_guard": "fallback_no_claim_without_evidence",
   "telegram_delivery": {
