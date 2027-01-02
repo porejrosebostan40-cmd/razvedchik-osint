@@ -38,133 +38,133 @@
     ],
     "next_stage": "root_scenario",
     "next_event_horizon": "24-72h",
-    "independent_domains": 164,
-    "source_families": 164,
-    "regions_with_signals": 40,
+    "independent_domains": 157,
+    "source_families": 157,
+    "regions_with_signals": 45,
     "negative_indicators": 7,
-    "acceleration": 0.46,
+    "acceleration": 0.09,
     "structure_score": 46,
     "evidence_score": 75,
     "evidence_metrics": {
       "score": 75,
-      "target_events": 555,
-      "action_events": 233,
-      "independent_domains": 164,
-      "source_families": 164,
-      "primary_events": 45,
+      "target_events": 562,
+      "action_events": 234,
+      "independent_domains": 157,
+      "source_families": 157,
+      "primary_events": 54,
       "negative_indicators": 7
     },
     "interpretation": "ordered multi-stage chain is forming",
     "evidence_chain": {
       "version": 2,
       "metrics": {
-        "nodes": 555,
+        "nodes": 562,
         "edges": 40,
-        "source_families": 164,
-        "primary_nodes": 45,
+        "source_families": 157,
+        "primary_nodes": 54,
         "root_nodes": 2,
         "ordered_support_edges": 0,
-        "contradictions": 114,
-        "regions_with_signals": 40,
+        "contradictions": 93,
+        "regions_with_signals": 45,
         "chain_score": 40
       },
       "support_edges": [
         {
-          "from": "01b7122368bbb4c8",
-          "to": "0a409b56edd3a415",
-          "type": "corroboration",
-          "stage_from": 0,
-          "stage_to": 0
-        },
-        {
-          "from": "01b7122368bbb4c8",
-          "to": "d3ecd5a4c13d989b",
-          "type": "corroboration",
-          "stage_from": 0,
-          "stage_to": 0
-        },
-        {
-          "from": "01b7122368bbb4c8",
-          "to": "73cc7e33724aedfb",
-          "type": "corroboration",
-          "stage_from": 0,
-          "stage_to": 0
-        },
-        {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "5d5fe1b09960f056",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "927e832e412d7550",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "0978ccedab2c8ed1",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "215b3a5d7525b4d5",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "71374ad99939d026",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "eb81af2aecb4ffe3",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "d8ea9af7e5aed360",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "01b7122368bbb4c8",
+          "from": "73cc7e33724aedfb",
           "to": "ff9194038697f92e",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         },
         {
-          "from": "43e3f3b401b08092",
-          "to": "a1b15d6960d865d4",
+          "from": "5d5fe1b09960f056",
+          "to": "927e832e412d7550",
+          "type": "corroboration",
+          "stage_from": 0,
+          "stage_to": 0
+        },
+        {
+          "from": "5d5fe1b09960f056",
+          "to": "0978ccedab2c8ed1",
+          "type": "corroboration",
+          "stage_from": 0,
+          "stage_to": 0
+        },
+        {
+          "from": "5d5fe1b09960f056",
+          "to": "215b3a5d7525b4d5",
+          "type": "corroboration",
+          "stage_from": 0,
+          "stage_to": 0
+        },
+        {
+          "from": "5d5fe1b09960f056",
+          "to": "71374ad99939d026",
           "type": "corroboration",
           "stage_from": 0,
           "stage_to": 0
         }
       ],
       "contradiction_edges": [],
-      "fingerprint": "36ffa32ed0edca77"
+      "fingerprint": "9497ecfbc91fdc00"
     },
     "retrieval": {
       "regions_planned": 5,
       "regions_checked": [
-        "Крым",
-        "Курганская область",
-        "Курская область",
-        "Ленинградская область",
-        "Липецкая область"
+        "Луганская Народная Республика",
+        "Магаданская область",
+        "Марий Эл",
+        "Мордовия",
+        "Москва"
       ],
       "queries_generated": 20,
       "queries_executed": 20,
@@ -173,10 +173,10 @@
       "raw_results": 200,
       "after_search_url_filter": 120,
       "after_site_filter": 120,
-      "after_ai_filter": 67,
-      "events_added": 55,
-      "dated_events_found": 33,
-      "regional_cursor": 40,
+      "after_ai_filter": 71,
+      "events_added": 62,
+      "dated_events_found": 27,
+      "regional_cursor": 45,
       "regional_cycle": 0,
       "regional_batch_wrapped": false,
       "regional_collection_failed": false
@@ -193,106 +193,106 @@
   "evidence_chain": {
     "version": 2,
     "metrics": {
-      "nodes": 555,
+      "nodes": 562,
       "edges": 40,
-      "source_families": 164,
-      "primary_nodes": 45,
+      "source_families": 157,
+      "primary_nodes": 54,
       "root_nodes": 2,
       "ordered_support_edges": 0,
-      "contradictions": 114,
-      "regions_with_signals": 40,
+      "contradictions": 93,
+      "regions_with_signals": 45,
       "chain_score": 40
     },
     "support_edges": [
       {
-        "from": "01b7122368bbb4c8",
-        "to": "0a409b56edd3a415",
-        "type": "corroboration",
-        "stage_from": 0,
-        "stage_to": 0
-      },
-      {
-        "from": "01b7122368bbb4c8",
-        "to": "d3ecd5a4c13d989b",
-        "type": "corroboration",
-        "stage_from": 0,
-        "stage_to": 0
-      },
-      {
-        "from": "01b7122368bbb4c8",
-        "to": "73cc7e33724aedfb",
-        "type": "corroboration",
-        "stage_from": 0,
-        "stage_to": 0
-      },
-      {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "5d5fe1b09960f056",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "927e832e412d7550",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "0978ccedab2c8ed1",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "215b3a5d7525b4d5",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "71374ad99939d026",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "eb81af2aecb4ffe3",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "d8ea9af7e5aed360",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "01b7122368bbb4c8",
+        "from": "73cc7e33724aedfb",
         "to": "ff9194038697f92e",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       },
       {
-        "from": "43e3f3b401b08092",
-        "to": "a1b15d6960d865d4",
+        "from": "5d5fe1b09960f056",
+        "to": "927e832e412d7550",
+        "type": "corroboration",
+        "stage_from": 0,
+        "stage_to": 0
+      },
+      {
+        "from": "5d5fe1b09960f056",
+        "to": "0978ccedab2c8ed1",
+        "type": "corroboration",
+        "stage_from": 0,
+        "stage_to": 0
+      },
+      {
+        "from": "5d5fe1b09960f056",
+        "to": "215b3a5d7525b4d5",
+        "type": "corroboration",
+        "stage_from": 0,
+        "stage_to": 0
+      },
+      {
+        "from": "5d5fe1b09960f056",
+        "to": "71374ad99939d026",
         "type": "corroboration",
         "stage_from": 0,
         "stage_to": 0
       }
     ],
     "contradiction_edges": [],
-    "fingerprint": "36ffa32ed0edca77"
+    "fingerprint": "9497ecfbc91fdc00"
   },
-  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=164\nsource_families=164\nregions_with_signals=40\nacceleration=0.46\nstructure_score=46\nevidence_score=75\nevidence_metrics={'score': 75, 'target_events': 555, 'action_events': 233, 'independent_domains': 164, 'source_families': 164, 'primary_events': 45, 'negative_indicators': 7}\nnegative_indicators=7\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 555, 'edges': 40, 'source_families': 164, 'primary_nodes': 45, 'root_nodes': 2, 'ordered_support_edges': 0, 'contradictions': 114, 'regions_with_signals': 40, 'chain_score': 40}, 'support_edges': [{'from': '01b7122368bbb4c8', 'to': '0a409b56edd3a415', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': 'd3ecd5a4c13d989b', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '73cc7e33724aedfb', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '5d5fe1b09960f056', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '927e832e412d7550', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '0978ccedab2c8ed1', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '215b3a5d7525b4d5', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': '71374ad99939d026', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': 'eb81af2aecb4ffe3', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': 'd8ea9af7e5aed360', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '01b7122368bbb4c8', 'to': 'ff9194038697f92e', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '43e3f3b401b08092', 'to': 'a1b15d6960d865d4', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}], 'contradiction_edges': [], 'fingerprint': '36ffa32ed0edca77'}\nretrieval={'regions_planned': 5, 'regions_checked': ['Крым', 'Курганская область', 'Курская область', 'Ленинградская область', 'Липецкая область'], 'queries_generated': 20, 'queries_executed': 20, 'queries_failed': 0, 'network_requests_failed': 0, 'raw_results': 200, 'after_search_url_filter': 120, 'after_site_filter': 120, 'after_ai_filter': 67, 'events_added': 55, 'dated_events_found': 33, 'regional_cursor': 40, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 0, 'brier': None, 'issued_brier': None, 'brier_skill_score': None, 'issued_brier_skill_score': None, 'calibration_status': 'insufficient_history'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
+  "forecast_basis": "PATTERN_ENGINE\nscenario_id=prisoner_mobilization\npattern_stage=5\npattern_stage_name=root_scenario\nobserved_stages=['legal_or_policy_signal', 'administrative_preparation', 'organizational_or_logistical_action', 'operational_implementation', 'root_scenario']\nnext_stage=root_scenario\nnext_event_horizon=24-72h\nindependent_domains=157\nsource_families=157\nregions_with_signals=45\nacceleration=0.09\nstructure_score=46\nevidence_score=75\nevidence_metrics={'score': 75, 'target_events': 562, 'action_events': 234, 'independent_domains': 157, 'source_families': 157, 'primary_events': 54, 'negative_indicators': 7}\nnegative_indicators=7\ninterpretation=ordered multi-stage chain is forming\nevidence_chain={'version': 2, 'metrics': {'nodes': 562, 'edges': 40, 'source_families': 157, 'primary_nodes': 54, 'root_nodes': 2, 'ordered_support_edges': 0, 'contradictions': 93, 'regions_with_signals': 45, 'chain_score': 40}, 'support_edges': [{'from': '73cc7e33724aedfb', 'to': '5d5fe1b09960f056', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': '927e832e412d7550', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': '0978ccedab2c8ed1', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': '215b3a5d7525b4d5', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': '71374ad99939d026', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': 'eb81af2aecb4ffe3', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': 'd8ea9af7e5aed360', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '73cc7e33724aedfb', 'to': 'ff9194038697f92e', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '5d5fe1b09960f056', 'to': '927e832e412d7550', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '5d5fe1b09960f056', 'to': '0978ccedab2c8ed1', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '5d5fe1b09960f056', 'to': '215b3a5d7525b4d5', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}, {'from': '5d5fe1b09960f056', 'to': '71374ad99939d026', 'type': 'corroboration', 'stage_from': 0, 'stage_to': 0}], 'contradiction_edges': [], 'fingerprint': '9497ecfbc91fdc00'}\nretrieval={'regions_planned': 5, 'regions_checked': ['Луганская Народная Республика', 'Магаданская область', 'Марий Эл', 'Мордовия', 'Москва'], 'queries_generated': 20, 'queries_executed': 20, 'queries_failed': 0, 'network_requests_failed': 0, 'raw_results': 200, 'after_search_url_filter': 120, 'after_site_filter': 120, 'after_ai_filter': 71, 'events_added': 62, 'dated_events_found': 27, 'regional_cursor': 45, 'regional_cycle': 0, 'regional_batch_wrapped': False, 'regional_collection_failed': False}\nCALIBRATION={'resolved': 0, 'brier': None, 'issued_brier': None, 'brier_skill_score': None, 'issued_brier_skill_score': None, 'calibration_status': 'insufficient_history'}\nstructure_score and evidence_score are evidence-strength measures, not probabilities; root probability requires temporal historical calibration.",
   "analytical_status": "FAILED_AI",
   "hallucination_guard": "fallback_no_claim_without_evidence",
   "telegram_delivery": {
